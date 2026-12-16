@@ -1,0 +1,8 @@
+[
+{"id":"bst","name":"Business Studies","short":"Business Studies","group":"Core subject","ready":true,"desc":"11 chapters, from business, trade and commerce to international business."},
+{"id":"eco","name":"Economics","short":"Economics","group":"Core subject","ready":true,"desc":"Statistics for Economics and Indian Economic Development."},
+{"id":"acc","name":"Accountancy","short":"Accountancy","group":"Core subject","ready":false,"desc":"9 chapters, from introduction to accounting to financial statements."},
+{"id":"sta","name":"Statistics","short":"Statistics","group":"Elective","ready":false,"desc":"10 units, from introduction to random variables."},
+{"id":"eng","name":"English","short":"English","group":"Second language","ready":false,"desc":"Reflections course book and Articulation workbook."},
+{"id":"san","name":"Sanskrit","short":"Sanskrit","group":"First language","ready":false,"desc":"Prose, poetry and grammar."}
+]

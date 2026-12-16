@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First PU Commerce exam bank</title>
+<meta name="claude:search" content="A practice and mock-exam app for Karnataka First PU (Class 11) Commerce: Accountancy, Business Studies, Economics, Statistics, English and Sanskrit. Students study chapter by chapter with instant right or wrong feedback and explanations, learn how to read each question, get written answers marked against model answers, and sit timed 80-mark board-pattern mock papers with a question palette. Similar to a question bank or exam simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#12100f);--ink:light-dark(#1b1513,#efe9e4);--mute:light-dark(#655b55,#a99f98);
+--line:light-dark(#e6dfda,#332c29);--panel:light-dark(#faf6f2,#1c1816);--band:light-dark(#8f1d21,#5e1216);--bandink:#fff;
+--acc:light-dark(#8f1d21,#ff7b72);--sun:#f2b705;--ok:light-dark(#1d7a3a,#4cc26f);--okbg:light-dark(#e7f5ec,#12301d);--bad:light-dark(#b42318,#ff7b72);--badbg:light-dark(#fdecea,#3a1513);
+--pur:light-dark(#6b3fa0,#a77ce0);--card:light-dark(#ffffff,#181412);--sel:light-dark(#fff6d6,#2e2610)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:19px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header.top{background:var(--band);color:var(--bandink)}
+header.top .wrap{display:flex;align-items:center;gap:14px;min-height:56px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;white-space:nowrap;color:#fff;text-decoration:none;display:flex;gap:8px;align-items:center}
+.brand i{width:14px;height:14px;border-radius:3px;background:var(--sun);display:inline-block}
+nav.main{display:flex;gap:4px;overflow-x:auto;flex:1}
+nav.main a{color:#f6dcdc;text-decoration:none;padding:10px 12px;border-radius:6px;white-space:nowrap;flex:none}
+nav.main a.on,nav.main a:hover{background:rgba(255,255,255,.16);color:#fff}
+.sync{font-size:13px;color:#f3d3d3;white-space:nowrap}
+main{padding:24px 0 64px}
+footer.site{border-top:1px solid var(--line);padding:16px 0;text-align:center;font-size:14px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-decoration:none;color:var(--ink);font-weight:600}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#1b1513}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel{background:var(--panel);border-radius:14px;padding:16px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.big{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun)}
+.bar i.lo{background:var(--bad)}.bar i.hi{background:var(--ok)}
+.chip{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok);border-color:transparent}.chip.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.hero{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;padding:8px 0 24px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:16px 0}
+.stat{border-left:4px solid var(--sun);padding:4px 12px}
+.stat b{display:block;font-size:28px;line-height:1.1}
+.subj{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);border-top:6px solid var(--band)}
+.subj.off{opacity:.6;border-top-color:var(--line)}
+.subj h3{margin:0}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.qhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.qtext{font:18px/1.6 Literata,Georgia,serif;white-space:pre-line}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px;background:var(--card)}
+.opt:hover{border-color:var(--acc)}
+.opt input{margin-top:5px;width:18px;height:18px;flex:none}
+.opt .L{font-weight:700;flex:none}
+.opt.sel{border-color:var(--sun);background:var(--sel)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.word{min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.word.sel{background:var(--sel);border-color:var(--sun);font-weight:700}
+.word.right{background:var(--okbg);border-color:var(--ok)}.word.wrong{background:var(--badbg);border-color:var(--bad)}
+.mt{display:grid;gap:8px;margin-top:14px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.mrow.right{border-color:var(--ok);background:var(--okbg)}.mrow.wrong{border-color:var(--bad);background:var(--badbg)}
+@media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
+select,input[type=text],textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px;font-size:16px;width:100%}
+textarea{min-height:140px;line-height:1.5;resize:vertical}
+.verdict{margin-top:16px;border-radius:10px;padding:12px 14px;font-weight:700}
+.verdict.ok{background:var(--okbg);color:var(--ok)}.verdict.bad{background:var(--badbg);color:var(--bad)}.verdict.neu{background:var(--panel)}
+.expl{margin-top:12px;display:grid;gap:10px}
+.expl section{border-left:4px solid var(--line);padding:2px 0 2px 12px}
+.expl section.k1{border-color:var(--ok)}.expl section.k2{border-color:var(--sun)}.expl section.k3{border-color:var(--band)}.expl section.k4{border-color:var(--pur)}
+.expl h4{margin:0 0 4px;font-size:14px;color:var(--mute);font-weight:700}
+.expl ol,.expl ul{margin:0;padding-left:20px}
+.read{margin-top:12px;background:var(--panel);border-radius:10px;padding:10px 14px;font-size:15px}
+.read summary{cursor:pointer;font-weight:700}
+.ai{white-space:pre-wrap}
+.marks{display:flex;gap:6px;flex-wrap:wrap}
+.marks button{min-width:44px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.marks button.on{background:var(--band);color:#fff;border-color:var(--band)}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+@media(max-width:900px){.exam{grid-template-columns:minmax(0,1fr)}.pal{position:fixed;inset:auto 0 0 0;max-height:70vh;overflow:auto;z-index:20;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.3);transform:translateY(110%);transition:transform .2s}.pal.open{transform:none}}
+@media(prefers-reduced-motion:reduce){.pal{transition:none}}
+.exbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:12px}
+.timer{font:800 22px ui-monospace,Menlo,monospace;color:var(--band)}.timer.low{color:var(--bad)}
+:root[data-theme=dark] .timer{color:var(--sun)}
+.tabs{display:flex;gap:6px;overflow-x:auto}
+.tabs button{flex:none;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.tabs button.on{background:var(--band);border-color:var(--band);color:#fff}
+.pal{background:var(--panel);padding:14px;border-radius:14px;align-self:start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,44px);gap:6px;margin:8px 0}
+.pq{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;position:relative}
+.pq.na{background:var(--bad);color:#fff;border-color:var(--bad)}
+.pq.an{background:var(--ok);color:#fff;border-color:var(--ok)}.pq.mr{background:var(--pur);color:#fff;border-radius:50%;border-color:var(--pur)}
+.pq.am{background:var(--pur);color:#fff;border-radius:50%;border-color:var(--pur)}.pq.am::after{content:"";position:absolute;right:2px;bottom:2px;width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid #fff}
+.pq.cur{outline:3px solid var(--sun);outline-offset:1px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
+.legend span{display:flex;gap:6px;align-items:center}.legend i{width:18px;height:18px;border-radius:4px;display:inline-block;flex:none}
+.exfoot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:14px}
+.secinfo{background:var(--panel);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .card{max-width:560px;width:100%;max-height:90vh;overflow:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+details.rv{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:var(--card)}
+details.rv summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.notes li{margin:4px 0}
+.seclist{display:grid;gap:12px}
+.toprow{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.toprow:last-child{border-bottom:0}
+@media(max-width:600px){.toprow{grid-template-columns:minmax(0,1fr) auto}.toprow .bar{grid-column:1/-1;order:3}}
+.loading{padding:60px 0;text-align:center}
+.pill-fab{display:none}
+@media(max-width:900px){.pill-fab{display:inline-flex}}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+.crumb{margin:0 0 8px}
+.ans{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:10px 12px;font-size:15px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home"><i></i>First PU Commerce</a>
+  <nav class="main" id="nav"></nav>
+  <span class="sync" id="sync"></span>
+</div></header>
+<main><div class="wrap" id="app"><div class="loading"><h2>Loading question banks…</h2><p class="mute" id="lp">Starting</p></div></div></main>
+<footer class="site"><div class="wrap">Questions are from the Karnataka DSE (Pre-University) revised question banks 2024-25, used for practice. Answers and explanations are written for this app; check doubtful points with your textbook and lecturer.</div></footer>
+<div id="modal"></div>
+
+<script>
+{
+const $ = (s, el = document) => el.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'fpuc-v1';
+const D = {subjects: [], s: {}, byId: new Map()};
+let ST = null, PR = null, EX = null, timerId = null, SAMPLE = null, SAMPLE_IMG = false, dbRef = null;
+
+/* ---------- storage ---------- */
+function blank() { return {v: 1, upd: 0, q: {}, att: {}, inprog: null}; }
+function loadLocal() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) {} return blank(); }
+let dbBusy = false, dbDirty = false, dbTimer = null;
+function save(now) {
+  ST.upd = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {}
+  dbDirty = true; clearTimeout(dbTimer); dbTimer = setTimeout(pushDb, now ? 50 : 4000);
+}
+async function pushDb() {
+  if (!dbRef || dbBusy || !dbDirty) return;
+  dbBusy = true; dbDirty = false;
+  try { await dbRef.set({json: JSON.stringify(ST), upd: ST.upd}); setSync('Progress synced to your account'); } catch (e) { setSync('Saved on this device'); }
+  dbBusy = false; if (dbDirty) pushDb();
+}
+function setSync(t) { $('#sync').textContent = t; }
+function merge(a, b) {
+  const [nw, ol] = (a.upd || 0) >= (b.upd || 0) ? [a, b] : [b, a];
+  const out = JSON.parse(JSON.stringify(nw)); out.q = out.q || {}; out.att = out.att || {};
+  for (const [k, v] of Object.entries(ol.q || {})) if (!out.q[k] || (out.q[k].n || 0) < (v.n || 0)) out.q[k] = v;
+  for (const [k, list] of Object.entries(ol.att || {})) {
+    const have = new Set((out.att[k] || []).map(x => x.t));
+    out.att[k] = (out.att[k] || []).concat(list.filter(x => !have.has(x.t))).sort((x, y) => x.t - y.t).slice(-8);
+  }
+  return out;
+}
+async function connect() {
+  if (!window.claude || !claude.use) { setSync('Saved on this device'); return; }
+  claude.use('sample').then(async s => {
+    SAMPLE = s || null;
+    if (s) { try { const l = await s.limits(); SAMPLE_IMG = !!l?.images; } catch (e) {} }
+    if (!EX) route();
+  }).catch(() => {});
+  try {
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) { setSync('Saved on this device'); return; }
+    const id = await user.id(); if (!id) { setSync('Saved on this device'); return; }
+    const ref = db.doc('data/users/' + id + '/progress');
+    const snap = await ref.get();
+    if (snap.exists) { try { const r = JSON.parse(snap.data().json); if (r && r.v === 1) { ST = merge(ST, r); try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} } } catch (e) {} }
+    dbRef = ref; setSync('Progress synced to your account');
+    if (!EX) route();
+    dbDirty = true; pushDb();
+  } catch (e) { setSync('Saved on this device'); }
+}
+
+/* ---------- data ---------- */
+const prog = {};
+async function getJSON(name) {
+  const r = await fetch('data/' + name); if (!r.ok) throw new Error(name + ' ' + r.status);
+  const reader = r.body.getReader(); let got = 0; const chunks = [];
+  for (;;) { const {done, value} = await reader.read(); if (done) break; chunks.push(value); got += value.length; prog[name] = got; const el = $('#lp'); if (el) el.textContent = (Object.values(prog).reduce((a, b) => a + b, 0) / 1024).toFixed(0) + ' KB received'; }
+  const all = new Uint8Array(got); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  return JSON.parse(new TextDecoder().decode(all));
+}
+const loading = {};
+function loadSubject(id) {
+  if (D.s[id]) return Promise.resolve(D.s[id]);
+  return loading[id] = loading[id] || getJSON(id + '.json').then(d => {
+    d.meta = D.subjects.find(x => x.id === id);
+    d.ch = {}; for (const c of d.chapters) d.ch[c.n] = c;
+    for (const q of d.bank) { q.sid = id; D.byId.set(q.id, q); }
+    for (const m of d.mocks || []) for (const s of m.secs) if (s.match) {
+      const q = {id: m.id + '-match', sid: id, k: 'match', m: s.match.pairs.length, q: 'Match the items in column A with those in column B.', pairs: s.match.pairs, ch: s.match.chs[0], chs: s.match.chs, inMock: true};
+      D.byId.set(q.id, q); s.qs = [q.id];
+    }
+    D.s[id] = d; return d;
+  });
+}
+async function init() {
+  ST = loadLocal();
+  try { D.subjects = await getJSON('subjects.json'); } catch (e) { app.innerHTML = '<div class="loading"><h2>Could not load the app data</h2><p class="mute">' + esc(e.message) + '</p></div>'; return; }
+  EX = ST.inprog || null;
+  if (EX) await loadSubject(EX.sid).catch(() => { EX = null; ST.inprog = null; });
+  window.addEventListener('hashchange', route);
+  route(); connect();
+}
+
+/* ---------- helpers ---------- */
+const subj = id => D.subjects.find(s => s.id === id);
+const chName = (sid, n) => D.s[sid]?.ch[n]?.name || ('Chapter ' + n);
+const typeLabel = q => ({mcq: 'Multiple choice', fib: 'Fill in the blank', match: 'Match the following', vsa: 'One word / one sentence', tf: 'True or false', w: q.m + '-mark answer'})[q.k];
+const isWritten = q => q.k === 'w';
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function seeded(n) { let x = n * 9301 + 49297; return () => (x = (x * 9301 + 49297) % 233280) / 233280; }
+function matchOrder(q) { // stable shuffled order of column B per question
+  const r = seeded([...q.id].reduce((a, c) => a + c.charCodeAt(0), 0)); const idx = q.pairs.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx;
+}
+const normTxt = s => String(s || '').toLowerCase().replace(/[^a-z0-9ऀ-ॿ ]/g, ' ').replace(/\s+/g, ' ').trim();
+function qStat(id) { return ST.q[id] || {n: 0, c: 0}; }
+function acc(list) { let n = 0, c = 0; for (const q of list) { const s = ST.q[q.id]; if (s) { n++; c += s.l ? 1 : 0; } } return {n, c, p: n ? c / n : null}; }
+function barHTML(p) { if (p == null) return '<div class="bar"><i style="width:0"></i></div>'; const cls = p < .5 ? 'lo' : p >= .75 ? 'hi' : ''; return `<div class="bar" role="img" aria-label="${Math.round(p * 100)}% correct"><i class="${cls}" style="width:${Math.max(3, p * 100)}%"></i></div>`; }
+function record(q, res) {
+  if (res.st === 'blank' || res.st === 'pending') return;
+  const s = ST.q[q.id] || {n: 0, c: 0}; const good = res.m >= q.m * 0.6;
+  s.n++; if (good) s.c++; s.l = good ? 1 : 0; s.t = Date.now(); ST.q[q.id] = s;
+}
+
+/* ---------- grading ---------- */
+function grade(q, r, opt = {}) {
+  if (q.k === 'w') {
+    const wm = opt.wm; if (wm && wm.s != null) return {st: wm.s >= q.m * 0.6 ? 'correct' : wm.s > 0 ? 'partial' : 'wrong', m: wm.s};
+    if (!r || !String(r).trim()) return {st: 'blank', m: 0};
+    return {st: 'pending', m: 0};
+  }
+  if (r == null || r === '' || (typeof r === 'object' && !Object.keys(r).length)) return {st: 'blank', m: 0};
+  if (q.k === 'mcq') return r === q.a ? {st: 'correct', m: 1} : {st: 'wrong', m: 0};
+  if (q.k === 'tf') return r === q.a ? {st: 'correct', m: 1} : {st: 'wrong', m: 0};
+  if (q.k === 'fib') return normTxt(r) === normTxt(q.a) ? {st: 'correct', m: 1} : {st: 'wrong', m: 0};
+  if (q.k === 'match') { let c = 0; q.pairs.forEach((p, i) => { if (r[i] === i) c++; }); return {st: c === q.pairs.length ? 'correct' : c ? 'partial' : 'wrong', m: c}; }
+  if (q.k === 'vsa') {
+    if (opt.wm && opt.wm.s != null) return {st: opt.wm.s ? 'correct' : 'wrong', m: opt.wm.s};
+    const t = normTxt(r); const hit = (q.kw || []).some(k => t.includes(normTxt(k))) || t === normTxt(q.a);
+    return hit ? {st: 'correct', m: 1} : {st: 'wrong', m: 0, soft: true};
+  }
+  return {st: 'blank', m: 0};
+}
+
+/* ---------- reading help ---------- */
+const VERBS = [
+  [/\b(distinguish|differen|compare|bring out)/i, 'Compare', 'Write the differences as a table or pairs of points. Give each pair a basis of comparison (meaning, members, liability, and so on) and say how the two sides differ on it.'],
+  [/\b(explain|describe|discuss|elaborate|briefly explain)/i, 'Explain', 'Give each point a short heading, then one or two sentences that explain it. Start with a one-line meaning of the topic.'],
+  [/\b(state|mention|list|name|give any|enumerate|point out)/i, 'State', 'Just list the points asked for, each in one line. No long explanation is needed.'],
+  [/\b(define|definition|meaning|what is|what are|what do you mean|who is|who are)/i, 'Define', 'Give the meaning in a clear sentence. Use the textbook definition and key words if you know it, and add an example if there is room.'],
+  [/\b(write a (short )?note|short note)/i, 'Write a note', 'Give the meaning first, then its main features or types as short points.'],
+  [/\b(identify|which type|which form|name the type|what type)/i, 'Identify', 'Name the concept first, then give the clue in the question that shows it is that concept.'],
+  [/\b(calculate|compute|find|prepare|journalise|journalize|pass|draw|construct|record)/i, 'Solve', 'Write the formula or format first, then each step with working, and box the final answer with its unit.'],
+];
+function readHelp(q) {
+  const tips = [];
+  if (q.k === 'mcq') { tips.push('Read the whole stem before the options. Decide what the question is about (a form, a principle, a document…).'); if (/\bnot\b|cannot|except|odd/i.test(q.q)) tips.push('<b>Negative question:</b> it asks for the option that does <i>not</i> fit. Three options will share a feature; pick the odd one out.'); tips.push('Cross out the options you know are wrong, then compare the rest.'); }
+  else if (q.k === 'fib') tips.push('Read the sentence once with the blank, then try each word from the box. The grammar around the blank (a/an, singular/plural, a number) narrows the choice. Each word is used once.');
+  else if (q.k === 'match') tips.push('Do the pairs you are sure of first. Each item in column B is used only once, so the last ones fall into place. Write answers as a-ii, b-iv and so on.');
+  else if (q.k === 'vsa') { tips.push('One word or one sentence. "Expand" means write the full form. "Give an example" needs one real name, not a definition.'); }
+  else if (q.k === 'tf') tips.push('Look for absolute words (always, never, only, all). One wrong word makes the whole statement false.');
+  else {
+    const any = q.q.match(/any\s+(two|three|four|five|six|\d+)/i);
+    for (const [re, label, tip] of VERBS) if (re.test(q.q)) { tips.push(`<b>Command word: ${label}.</b> ${tip}`); break; }
+    const pts = {2: '2 points, or a definition plus one point (2 to 3 sentences)', 3: '3 points', 4: 'about 4 points, each with a heading and a sentence or two (10 to 12 sentences)', 5: '5 points, or a worked problem with every step shown', 6: 'a full worked answer with each step, or 6 points', 8: 'a one-line meaning, then 6 to 8 headed points with a sentence or two each, and a closing line (20 to 25 sentences)', 10: 'a full worked problem or long answer', 12: 'a full worked problem with every step and the final statement'}[q.m];
+    if (pts) tips.push(`<b>${q.m} marks</b> means ${pts}.`);
+    if (any) tips.push(`It says <b>any ${esc(any[1])}</b>: write exactly that many good points. Extra points earn nothing.`);
+    if (/\(OR\)/i.test(q.q)) tips.push('This has an <b>(OR)</b>: answer only one of the two versions.');
+    if (/\b[A-Z][a-z]+ (has|is|took|wants|visits|plans|usually)/.test(q.q) && q.q.length > 140) tips.push('This is a <b>case question</b>. Name the concept, then use the facts given in the case to justify it.');
+  }
+  return tips;
+}
+function readHTML(q, open) { const t = readHelp(q); return t.length ? `<details class="read"${open ? ' open' : ''}><summary>How to read this question</summary><ul class="notes">${t.map(x => `<li>${x}</li>`).join('')}</ul></details>` : ''; }
+
+/* ---------- question rendering ---------- */
+function blankify(s) { return esc(s).replace(/_{3,}/g, '<b>_____</b>'); }
+function qBodyHTML(q, resp, o = {}) {
+  const lock = o.lock, show = o.show;
+  let h = `<div class="qtext">${q.k === 'fib' ? blankify(q.q) : esc(q.q)}</div>`;
+  if (q.k === 'mcq' || q.k === 'tf') {
+    const opts = q.k === 'tf' ? ['True', 'False'] : q.o; const corr = q.k === 'tf' ? (q.a ? 0 : 1) : q.a; const chosen = q.k === 'tf' ? (resp == null ? -1 : resp ? 0 : 1) : resp;
+    h += '<div class="opts" role="radiogroup">' + opts.map((t, i) => { let c = chosen === i ? ' sel' : ''; if (show) { if (i === corr) c += ' right'; else if (chosen === i) c += ' wrong'; }
+      return `<label class="opt${c}"><input type="radio" name="opt" value="${i}" ${chosen === i ? 'checked' : ''} ${lock ? 'disabled' : ''}><span class="L">${q.k === 'tf' ? '' : '(' + 'abcd'[i] + ')'}</span><span>${esc(t)}</span></label>`; }).join('') + '</div>';
+  } else if (q.k === 'fib') {
+    const words = o.words || q.words || [q.a];
+    h += '<div class="words" role="group" aria-label="Words to choose from">' + words.map(w => { let c = resp === w ? ' sel' : ''; if (show) { if (normTxt(w) === normTxt(q.a)) c += ' right'; else if (resp === w) c += ' wrong'; } return `<button type="button" class="word${c}" data-w="${esc(w)}" ${lock ? 'disabled' : ''}>${esc(w)}</button>`; }).join('') + '</div>';
+  } else if (q.k === 'match') {
+    const ord = matchOrder(q), r = resp || {};
+    h += '<div class="mt">' + q.pairs.map((p, i) => { let c = ''; if (show) c = r[i] === i ? ' right' : ' wrong';
+      return `<div class="mrow${c}"><span><b>${'abcdefghij'[i]}.</b> ${esc(p[0])}</span><span><select data-i="${i}" ${lock ? 'disabled' : ''} aria-label="Match for ${esc(p[0])}"><option value="">Choose…</option>${ord.map((j, k) => `<option value="${j}" ${r[i] === j ? 'selected' : ''}>${['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'][k]}. ${esc(q.pairs[j][1])}</option>`).join('')}</select>${show && r[i] !== i ? `<span class="small">Correct: ${esc(p[1])}</span>` : ''}</span></div>`; }).join('') + '</div>';
+  } else if (q.k === 'vsa') {
+    h += `<div style="margin-top:14px"><label class="small mute" for="vin">Your answer</label><input type="text" id="vin" autocomplete="off" value="${esc(resp || '')}" ${lock ? 'disabled' : ''}></div>`;
+  } else {
+    h += `<div style="margin-top:14px"><label class="small mute" for="win">Your answer${o.exam ? ' (type it, or write on paper and mark yourself after submitting)' : ''}</label><textarea id="win" ${lock ? 'disabled' : ''} placeholder="Write your points here…">${esc(resp || '')}</textarea></div>`;
+  }
+  return h;
+}
+function bindInputs(el, setResp, q) {
+  el.querySelectorAll('.opt input').forEach(inp => inp.addEventListener('change', () => {
+    el.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', o.querySelector('input').checked));
+    const i = +inp.value; setResp(q.k === 'tf' ? i === 0 : i);
+  }));
+  el.querySelectorAll('.word').forEach(b => b.addEventListener('click', () => { el.querySelectorAll('.word').forEach(x => x.classList.toggle('sel', x === b)); setResp(b.dataset.w); }));
+  let mr = null;
+  el.querySelectorAll('.mrow select').forEach(s => s.addEventListener('change', () => { mr = mr || {}; el.querySelectorAll('.mrow select').forEach(x => { if (x.value !== '') mr[x.dataset.i] = +x.value; else delete mr[x.dataset.i]; }); setResp({...mr}); }));
+  const v = $('#vin', el); if (v) v.addEventListener('input', () => setResp(v.value));
+  const w = $('#win', el); if (w) w.addEventListener('input', () => setResp(w.value));
+}
+function answerText(q) {
+  if (q.k === 'mcq') return '(' + 'abcd'[q.a] + ') ' + q.o[q.a];
+  if (q.k === 'tf') return q.a ? 'True' : 'False';
+  if (q.k === 'match') return q.pairs.map((p, i) => 'abcdefghij'[i] + '. ' + p[0] + ' → ' + p[1]).join('\n');
+  return q.a;
+}
+function explHTML(q) {
+  let h = '<div class="expl">';
+  if (q.k === 'w') h += `<section class="k1"><h4>Model answer: key points (${q.m} marks)</h4><ol>${q.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ol></section>`;
+  else h += `<section class="k1"><h4>Correct answer</h4><div class="ai">${esc(answerText(q))}</div></section>`;
+  if (q.x) h += `<section class="k2"><h4>Why</h4><div>${esc(q.x)}</div></section>`;
+  const ch = D.s[q.sid]?.ch[q.ch];
+  if (ch && !q.inMock) h += `<section class="k3"><h4>Chapter: ${esc(ch.name)}</h4><div class="small"><a href="#c-${q.sid}-${q.ch}">Revise this chapter's key ideas</a></div></section>`;
+  if (SAMPLE) h += `<section class="k4"><h4>Still unsure?</h4><button class="btn sm" data-explain="${esc(q.id)}">Explain this to me simply</button><div class="ai small" data-exout></div></section>`;
+  return h + '</div>';
+}
+function verdictHTML(res, q) {
+  if (res.st === 'correct') return `<div class="verdict ok">✓ Correct${q.m > 1 ? ' — ' + fmtM(res.m) + ' / ' + q.m : ''}</div>`;
+  if (res.st === 'partial') return `<div class="verdict neu">Partly right — ${fmtM(res.m)} / ${q.m}</div>`;
+  if (res.st === 'wrong') return `<div class="verdict bad">✗ Not correct${q.m > 1 ? ' — ' + fmtM(res.m) + ' / ' + q.m : ''}. Compare with the answer below.</div>`;
+  if (res.st === 'pending') return '<div class="verdict neu">Not marked yet.</div>';
+  return '<div class="verdict neu">No answer given. Here is the answer.</div>';
+}
+const fmtM = m => (Math.round(m * 2) / 2).toString();
+
+/* ---------- Claude helpers ---------- */
+function aiErr(e) {
+  const c = e?.code;
+  if (c === 'not_granted' || c === 'sampling_disabled' || c === 'capability_disabled' || c === 'not_declared' || c === 'capability_removed') { SAMPLE = null; return 'Claude is not available here. Use the model answer to mark yourself.'; }
+  if (c === 'rate_limited') return 'Claude is busy or your usage limit is reached. Try again later, or mark yourself.';
+  if (c === 'cancelled') return '';
+  return 'Claude could not answer just now. Try again, or mark yourself.';
+}
+async function claudeMark(q, text, images) {
+  const sn = subj(q.sid)?.name || '';
+  const prompt = `You are an experienced examiner for the Karnataka First PU (Class 11) ${sn} board exam. Mark a student's answer.
+
+Question (${q.m} marks): ${q.q}
+
+Model answer key points (from the answer key; any correct equivalent points count, and "any N" questions need only N points):
+${q.pts ? q.pts.map((p, i) => (i + 1) + '. ' + p).join('\n') : q.a}
+
+Student's answer${images ? ' is in the attached photo(s) of handwritten work' : ''}:
+${images ? '(see image)' : text}
+
+Mark it the way a fair board examiner would: award marks in steps of 0.5 from 0 to ${q.m}. Give credit for correct ideas in the student's own words. Do not award marks for points that are wrong or off-topic.
+Reply with only JSON: {"score": number, "good": [short strings: what earned marks], "missing": [short strings: key points missing or wrong], "tip": "one sentence on how to write a better answer"}`;
+  const out = await SAMPLE.json(prompt, images ? {images} : {});
+  let s = Number(out?.score); if (!isFinite(s)) throw {code: 'invalid_json'};
+  s = Math.max(0, Math.min(q.m, Math.round(s * 2) / 2));
+  return {s, by: 'claude', good: (out.good || []).map(String).slice(0, 8), missing: (out.missing || []).map(String).slice(0, 8), tip: String(out.tip || '')};
+}
+function aiResultHTML(r, q) {
+  return `<div class="expl"><section class="k4"><h4>Claude's marking: ${fmtM(r.s)} / ${q.m}</h4>${r.good?.length ? '<div><b>What earned marks</b><ul>' + r.good.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : ''}${r.missing?.length ? '<div><b>Missing or wrong</b><ul>' + r.missing.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : ''}${r.tip ? '<div><b>Tip:</b> ' + esc(r.tip) + '</div>' : ''}</section></div>`;
+}
+function bindExplain(el) {
+  el.querySelectorAll('[data-explain]').forEach(b => b.onclick = async () => {
+    const q = D.byId.get(b.dataset.explain), out = b.parentElement.querySelector('[data-exout]');
+    b.disabled = true; out.textContent = 'Thinking…';
+    const sn = subj(q.sid)?.name || '';
+    const prompt = `A Karnataka First PU (Class 11) ${sn} student did not understand this question and its answer. Explain it simply, as a friendly lecturer would, in under 150 words: what the question is really asking, the concept behind it, and an easy way to remember it. Use plain English and a short everyday example. No headings, no markdown.
+
+Question: ${q.q}
+${q.o ? 'Options: ' + q.o.join(' | ') + '\n' : ''}Answer: ${q.k === 'w' ? q.pts.join('; ') : answerText(q)}
+${q.x ? 'Explanation given: ' + q.x : ''}`;
+    try { await SAMPLE(prompt, {onText: ({text}) => { out.textContent = text; }}); } catch (e) { out.textContent = e.text || aiErr(e); }
+    b.disabled = false;
+  });
+}
+
+/* ---------- router ---------- */
+function navHTML(sid) {
+  const items = [['home', 'Subjects']];
+  if (sid) items.push(['s-' + sid, subj(sid).short + ': chapters'], ['mocks-' + sid, 'Mock exams']);
+  items.push(['progress', 'Progress']);
+  $('#nav').innerHTML = items.map(([h, t]) => `<a href="#${h}" class="${(location.hash || '#home').slice(1) === h ? 'on' : ''}">${esc(t)}</a>`).join('');
+}
+let curSid = null;
+async function route() {
+  const h = (location.hash || '#home').slice(1);
+  if (h !== 'exam') stopTimer();
+  let m;
+  const sidOf = x => (x.match(/^(?:s|mocks|c)-([a-z]+)/) || [])[1];
+  const sid = sidOf(h) || (h === 'exam' && EX ? EX.sid : null) || (h === 'practice' && PR ? PR.sid : null) || (h === 'result' && ST.lastRes ? ST.lastRes.sid : null);
+  if (sid) {
+    if (!subj(sid)?.ready) { location.hash = 'home'; return; }
+    curSid = sid;
+    if (!D.s[sid]) { app.innerHTML = '<div class="loading"><h2>Loading ' + esc(subj(sid).name) + '…</h2><p class="mute" id="lp"></p></div>'; try { await loadSubject(sid); } catch (e) { app.innerHTML = '<div class="loading"><h2>Could not load this subject</h2></div>'; return; } }
+  }
+  navHTML(curSid && h !== 'home' && h !== 'progress' ? curSid : null);
+  if (h === 'exam') return EX ? viewExam() : (location.hash = 'home');
+  if ((m = h.match(/^s-([a-z]+)$/))) return viewSubject(m[1]);
+  if ((m = h.match(/^c-([a-z]+)-(\d+)$/))) return viewChapter(m[1], +m[2]);
+  if ((m = h.match(/^mocks-([a-z]+)$/))) return viewMocks(m[1]);
+  if (h === 'practice') return PR ? viewPractice() : (location.hash = 'home');
+  if (h === 'result') return viewResult();
+  if (h === 'progress') return viewProgress();
+  return viewHome();
+}
+function render(html) { app.innerHTML = html; bindExplain(app); window.scrollTo(0, 0); }
+
+/* ---------- views ---------- */
+function viewHome() {
+  const tried = Object.keys(ST.q).length, right = Object.values(ST.q).filter(s => s.l).length;
+  const mocks = Object.values(ST.att).reduce((a, l) => a + l.length, 0);
+  render(`<section class="hero"><div>
+    <h1>Practise every First PU Commerce question the way the board asks it.</h1>
+    <p>Pick a subject, study it chapter by chapter with instant right/wrong feedback and an explanation for every answer, or sit a full 80-mark mock paper against the clock.</p>
+    <div class="stats"><div class="stat"><b>${tried}</b><span class="small mute">questions tried</span></div><div class="stat"><b>${tried ? Math.round(right / tried * 100) + '%' : '–'}</b><span class="small mute">right on last try</span></div><div class="stat"><b>${mocks}</b><span class="small mute">mock papers taken</span></div></div>
+    ${EX ? `<div class="panel"><b>You have a mock exam in progress.</b> <a class="btn pri" href="#exam" style="margin-left:8px">Resume ${esc(EX.title)}</a></div>` : ''}
+  </div>
+  <div class="panel"><h3>How it works</h3><ul class="notes">
+    <li><b>Study by chapter.</b> Key ideas for each chapter, then practise its MCQs, fill in the blanks, match the following, one-mark and written questions.</li>
+    <li><b>Read the question first.</b> Every question has a "How to read this question" hint: the command word, how many points the marks need, and traps to avoid.</li>
+    <li><b>Right or wrong, with why.</b> One-mark answers are checked straight away. Written answers are marked against the model answer${SAMPLE ? ' by Claude, or by you' : ' by you, using the key points'}.</li>
+    <li><b>20 mock papers per subject.</b> Same parts, choices and marks as the board paper, with a 3 h 15 min countdown.</li>
+  </ul></div></section>
+  <h2>Subjects</h2>
+  <div class="grid">${D.subjects.map(s => `<a class="card subj${s.ready ? '' : ' off'}" href="${s.ready ? '#s-' + s.id : '#home'}" ${s.ready ? '' : 'aria-disabled="true"'}><span class="small mute">${esc(s.group)}</span><h3>${esc(s.name)}</h3><span class="small">${s.ready ? esc(s.desc) : 'Coming soon: answers are being written.'}</span></a>`).join('')}</div>`);
+}
+
+function poolFor(sid, ch, types) {
+  return D.s[sid].bank.filter(q => (ch == null || q.ch === ch) && (!types || types === 'all' || (types === 'one' ? q.k !== 'w' : q.k === 'w')));
+}
+function viewSubject(sid) {
+  const d = D.s[sid], s = subj(sid); const all = poolFor(sid, null), a = acc(all);
+  let h = `<p class="crumb"><a href="#home">← Subjects</a></p><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="mute small">${esc(s.group)}</span><h1>${esc(s.name)}</h1></div><div class="row"><a class="btn pri" href="#mocks-${sid}">Mock exams (${(d.mocks || []).length})</a><button class="btn" id="quick">Quick 10-question drill</button></div></div>
+  <p class="mute">${all.length} questions in ${d.chapters.length} chapters · ${a.n} tried${a.p != null ? ' · ' + Math.round(a.p * 100) + '% right' : ''}. Bars show how many of the questions you tried you got right on your last attempt.</p><div class="card">`;
+  for (const c of d.chapters) { const p = poolFor(sid, c.n), ap = acc(p); h += `<div class="toprow"><a href="#c-${sid}-${c.n}"><b>${c.n}. ${esc(c.name)}</b></a>${barHTML(ap.p)}<span class="small mute">${p.length} Q${ap.n ? ' · ' + ap.n + ' tried' : ''}</span></div>`; }
+  render(h + '</div>');
+  $('#quick').onclick = () => startPractice(sid, s.short + ' quick drill', shuffle(poolFor(sid, null, 'one')).slice(0, 10));
+}
+function viewChapter(sid, n) {
+  const c = D.s[sid].ch[n]; if (!c) { location.hash = 's-' + sid; return; }
+  const p = poolFor(sid, n); const cnt = k => p.filter(q => q.k === k).length;
+  render(`<p class="crumb"><a href="#s-${sid}">← ${esc(subj(sid).name)}</a></p><h1>${n}. ${esc(c.name)}</h1>
+  <p class="mute">${p.length} questions: ${cnt('mcq')} MCQ · ${cnt('fib')} fill in the blanks · ${cnt('match')} match · ${cnt('vsa') + cnt('tf')} one-mark · ${cnt('w')} written</p>
+  <div class="hero"><div class="panel"><h3>Key ideas and how these questions are asked</h3><ul class="notes">${c.notes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="card"><h3>Practise this chapter</h3>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">
+      <label>Questions<select id="typ"><option value="all">All types</option><option value="one">One-mark only</option><option value="w">Written only</option></select></label>
+      <label>How many<select id="cnt"><option>10</option><option>20</option><option value="999">All</option></select></label>
+      <label>Order<select id="ord"><option value="book">As in the question bank</option><option value="new">Not tried first</option><option value="wrong">Got wrong first</option><option value="rand">Random</option></select></label></div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="go">Start practice</button></div>
+    <p class="note">Every answer is checked as soon as you submit it, with the reason. Written answers show the model answer's key points.</p></div></div>`);
+  $('#go').onclick = () => {
+    let pool = poolFor(sid, n, $('#typ').value); const ord = $('#ord').value;
+    if (ord !== 'book') shuffle(pool);
+    if (ord === 'new') pool.sort((a, b) => (qStat(a.id).n ? 1 : 0) - (qStat(b.id).n ? 1 : 0));
+    if (ord === 'wrong') pool.sort((a, b) => ((ST.q[a.id] && !ST.q[a.id].l) ? 0 : 1) - ((ST.q[b.id] && !ST.q[b.id].l) ? 0 : 1));
+    if (pool.length) startPractice(sid, c.name, pool.slice(0, +$('#cnt').value));
+  };
+}
+
+function startPractice(sid, title, qs) { PR = {sid, title, qs: qs.map(q => q.id), i: 0, resp: {}, done: {}, ai: {}}; location.hash = 'practice'; if (location.hash === '#practice') viewPractice(); }
+function viewPractice() {
+  const q = D.byId.get(PR.qs[PR.i]), done = PR.done[q.id];
+  const right = Object.values(PR.done).filter(r => r.st === 'correct').length, n = Object.keys(PR.done).length;
+  const w = isWritten(q);
+  render(`<div class="row" style="justify-content:space-between"><div><a href="#s-${PR.sid}">← ${esc(subj(PR.sid).short)}</a> · <b>${esc(PR.title)}</b></div><span class="mute">Question ${PR.i + 1} of ${PR.qs.length} · ${right}/${n} right</span></div>
+  <div class="qcard" style="margin-top:12px" id="qc">
+    <div class="qhead"><b>Q${PR.i + 1}</b><span><span class="chip">${typeLabel(q)}</span> <span class="chip">${q.m} mark${q.m > 1 ? 's' : ''}</span> <span class="chip">Ch ${q.ch}</span></span></div>
+    ${readHTML(q, !done && PR.i < 2)}
+    ${qBodyHTML(q, PR.resp[q.id], {lock: !!done, show: !!done})}
+    <div id="out">${done ? doneHTML(q, done) : ''}</div>
+    <div class="exfoot"><button class="btn" id="prev" ${PR.i ? '' : 'disabled'}>← Previous</button>
+      <div class="row" id="acts">${done ? '' : w ? `${SAMPLE ? '<button class="btn pri" id="aim">Mark my answer with Claude</button>' : ''}${SAMPLE && SAMPLE_IMG ? '<label class="btn" for="photo">Photo of written answer</label><input type="file" id="photo" accept="image/*" hidden>' : ''}<button class="btn ${SAMPLE ? '' : 'pri'}" id="show">Show model answer</button>` : '<button class="btn pri" id="chk">Check answer</button>'}<button class="btn ${done ? 'pri' : ''}" id="next">${PR.i + 1 < PR.qs.length ? 'Next →' : 'Finish'}</button></div></div>
+  </div>`);
+  if (!done) bindInputs($('#qc'), v => PR.resp[q.id] = v, q);
+  const finish = res => { PR.done[q.id] = res; record(q, res); save(); viewPractice(); setTimeout(() => $('#out')?.scrollIntoView({behavior: 'smooth', block: 'start'}), 50); };
+  const chk = $('#chk'); if (chk) chk.onclick = () => finish(grade(q, PR.resp[q.id]));
+  const show = $('#show'); if (show) show.onclick = () => { PR.done[q.id] = {st: 'pending', m: 0}; viewPractice(); };
+  const aim = $('#aim'); if (aim) aim.onclick = async () => {
+    const t = PR.resp[q.id]; if (!t || !t.trim()) { $('#out').innerHTML = '<div class="verdict neu">Write your answer in the box first.</div>'; return; }
+    aim.disabled = true; $('#out').innerHTML = '<div class="verdict neu">Claude is marking your answer… (this can take up to a minute)</div>';
+    try { const r = await claudeMark(q, t); PR.ai[q.id] = r; finish({st: r.s >= q.m * .6 ? 'correct' : r.s > 0 ? 'partial' : 'wrong', m: r.s}); }
+    catch (e) { aim.disabled = false; $('#out').innerHTML = '<div class="verdict neu">' + esc(aiErr(e)) + '</div>'; }
+  };
+  const ph = $('#photo'); if (ph) ph.onchange = async () => {
+    const f = ph.files[0]; if (!f) return; $('#out').innerHTML = '<div class="verdict neu">Claude is reading and marking your handwritten answer…</div>';
+    try { const r = await claudeMark(q, '', [f]); PR.ai[q.id] = r; PR.resp[q.id] = '(handwritten answer, photo)'; finish({st: r.s >= q.m * .6 ? 'correct' : r.s > 0 ? 'partial' : 'wrong', m: r.s}); }
+    catch (e) { $('#out').innerHTML = '<div class="verdict neu">' + esc(aiErr(e)) + '</div>'; }
+  };
+  $('#out').querySelectorAll('.marks button').forEach(b => b.onclick = () => { const m = +b.dataset.m; const res = {st: m >= q.m * .6 ? 'correct' : m > 0 ? 'partial' : 'wrong', m, self: 1}; finish(res); });
+  const ok = $('#vok'); if (ok) ok.onclick = () => { const res = {st: 'correct', m: 1}; PR.done[q.id] = res; const s = ST.q[q.id]; if (s) { s.c++; s.l = 1; } save(); viewPractice(); };
+  $('#prev').onclick = () => { PR.i--; viewPractice(); };
+  $('#next').onclick = () => {
+    if (PR.i + 1 < PR.qs.length) { PR.i++; viewPractice(); return; }
+    const marks = Object.entries(PR.done).reduce((a, [id, r]) => a + (r.m || 0), 0), max = PR.qs.reduce((a, id) => a + (PR.done[id] ? D.byId.get(id).m : 0), 0);
+    render(`<h1>Practice finished</h1><p class="big">${fmtM(marks)} / ${max}</p><p class="mute">marks in ${esc(PR.title)} (${Object.keys(PR.done).length} of ${PR.qs.length} questions answered)</p>
+      <div class="row"><button class="btn pri" id="again">Review these questions</button><a class="btn" href="#s-${PR.sid}">Back to chapters</a><a class="btn" href="#progress">See progress</a></div>`);
+    $('#again').onclick = () => { PR.i = 0; viewPractice(); };
+  };
+}
+function selfMarkHTML(q, cur) {
+  const steps = []; for (let m = 0; m <= q.m; m += (q.m <= 4 ? .5 : 1)) steps.push(m);
+  return `<div class="panel" style="margin-top:12px"><b>Mark yourself:</b> compare your answer with the key points. How many marks out of ${q.m}?<div class="marks" style="margin-top:8px">${steps.map(m => `<button type="button" data-m="${m}" class="${cur === m ? 'on' : ''}">${fmtM(m)}</button>`).join('')}</div></div>`;
+}
+function doneHTML(q, res) {
+  let h = '';
+  if (q.k === 'w') {
+    if (res.st === 'pending') return explHTML(q) + selfMarkHTML(q);
+    h += verdictHTML(res, q) + (PR?.ai?.[q.id] ? aiResultHTML(PR.ai[q.id], q) : '') + explHTML(q);
+    return h;
+  }
+  h += verdictHTML(res, q);
+  if (q.k === 'vsa' && res.soft) h += `<div class="panel" style="margin-top:8px">Checked by key words. If your answer means the same as the one below, <button class="btn sm" id="vok">count it as right</button></div>`;
+  return h + explHTML(q);
+}
+
+/* ---------- mocks ---------- */
+function mockScore(sid, mock, resp, wm) {
+  let auto = 0, autoMax = 0, wr = 0, wrMax = 0, pend = 0; const parts = {};
+  for (const s of mock.secs) {
+    const qs = s.qs.map(id => D.byId.get(id));
+    const got = qs.map(q => { const r = grade(q, resp[q.id], {wm: wm?.[q.id], exam: 1}); return {q, r}; });
+    const need = s.attempt || qs.length, secMax = need * s.m * (qs[0]?.k === 'match' ? qs[0].m / s.m : 1);
+    const marks = got.map(x => x.r.m).sort((a, b) => b - a).slice(0, need).reduce((a, b) => a + b, 0);
+    const p = parts[s.part] = parts[s.part] || {m: 0, max: 0, pend: 0}; p.m += marks; p.max += qs[0]?.k === 'match' ? qs[0].m : need * s.m;
+    const pendHere = got.filter(x => x.r.st === 'pending').length; p.pend += pendHere; pend += pendHere;
+    if (qs[0]?.k === 'w') { wr += marks; wrMax += need * s.m; } else { auto += marks; autoMax += qs[0]?.k === 'match' ? qs[0].m : need * s.m; }
+  }
+  return {auto, autoMax, wr, wrMax, pend, total: auto + wr, max: autoMax + wrMax, parts};
+}
+function bestOf(id) { const l = ST.att[id] || []; return l.length ? Math.max(...l.map(a => a.score ?? 0)) : null; }
+function viewMocks(sid) {
+  const d = D.s[sid], pap = d.paper || {};
+  let h = `<p class="crumb"><a href="#s-${sid}">← ${esc(subj(sid).name)}</a></p><h1>${esc(subj(sid).name)}: mock exams</h1>
+  <div class="panel"><b>Board pattern:</b> ${esc(pap.note || '')} <br>The timer runs for ${Math.floor((pap.minutes || 195) / 60)} h ${(pap.minutes || 195) % 60} min. It pauses if you close the page, and your answers are kept. One-mark answers are marked automatically; after you submit, you mark the written answers${SAMPLE ? ' yourself or with Claude' : ' yourself against the model answers'}.</div>
+  <div class="grid" style="margin-top:16px">`;
+  for (const m of d.mocks || []) {
+    const b = bestOf(m.id), n = (ST.att[m.id] || []).length, cur = EX && EX.id === m.id;
+    h += `<div class="card"><h3>${esc(m.title)}</h3><p class="mute small">${n ? `${n} attempt${n > 1 ? 's' : ''} · best ${fmtM(b)} / ${pap.total || 80}` : 'Not attempted yet'}</p>
+    <div class="row">${cur ? '<a class="btn pri" href="#exam">Resume</a>' : `<button class="btn pri" data-start="${m.id}">${n ? 'Retake' : 'Start'}</button>`}${n ? `<button class="btn" data-res="${m.id}">Last result</button>` : ''}</div></div>`;
+  }
+  render(h + '</div>');
+  app.querySelectorAll('[data-start]').forEach(b => b.onclick = () => confirmStart(sid, b.dataset.start));
+  app.querySelectorAll('[data-res]').forEach(b => b.onclick = () => { ST.lastRes = {sid, id: b.dataset.res, t: ST.att[b.dataset.res].slice(-1)[0].t}; location.hash = 'result'; });
+}
+function modal(html) { $('#modal').innerHTML = `<div class="modal" role="dialog" aria-modal="true"><div class="card">${html}</div></div>`; return $('#modal'); }
+function closeModal() { $('#modal').innerHTML = ''; }
+function confirmStart(sid, id) {
+  const d = D.s[sid], m = d.mocks.find(x => x.id === id), pap = d.paper || {};
+  const warn = EX ? `<p class="verdict bad">Starting this will discard your unfinished ${esc(EX.title)}.</p>` : '';
+  const md = modal(`<h2>${esc(subj(sid).name)}: ${esc(m.title)}</h2><p>${pap.total || 80} marks · ${Math.floor((pap.minutes || 195) / 60)} h ${(pap.minutes || 195) % 60} min.</p>
+    <ul class="small"><li>${esc(pap.note || '')}</li><li><b>Save &amp; Next</b> saves an answer; <b>Mark for Review</b> flags it (a marked answer still counts).</li><li>Where a part says "answer any six", you may answer more: the best ones count.</li><li>Type written answers, or write them on paper and mark yourself after submitting.</li><li>The paper submits itself when the timer reaches zero.</li></ul>${warn}
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="mc">Cancel</button><button class="btn pri" id="mg">Begin</button></div>`);
+  $('#mc', md).onclick = closeModal;
+  $('#mg', md).onclick = () => {
+    closeModal();
+    const slots = []; m.secs.forEach((s, si) => s.qs.forEach(qid => slots.push({qid, si})));
+    EX = {sid, id, title: m.title, slots, cur: 0, resp: {}, mark: {}, seen: {}, left: (pap.minutes || 195) * 60, total: (pap.minutes || 195) * 60};
+    ST.inprog = EX; save(true); location.hash = 'exam'; if (location.hash === '#exam') viewExam();
+  };
+}
+function stopTimer() { clearInterval(timerId); timerId = null; }
+function hms(s) { s = Math.max(0, Math.floor(s)); return [s / 3600, s % 3600 / 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':'); }
+function answered(id) { const r = EX.resp[id]; return r != null && r !== '' && !(typeof r === 'object' && !Object.keys(r).length); }
+function palState(id) { const a = answered(id), m = EX.mark[id]; if (m) return a ? 'am' : 'mr'; if (a) return 'an'; return EX.seen[id] ? 'na' : 'nv'; }
+function viewExam() {
+  const mock = D.s[EX.sid].mocks.find(x => x.id === EX.id);
+  const slot = EX.slots[EX.cur], sec = mock.secs[slot.si], q = D.byId.get(slot.qid); EX.seen[q.id] = 1;
+  const parts = [...new Set(mock.secs.map(s => s.part))], curPart = sec.part;
+  const counts = {an: 0, na: 0, nv: 0, mr: 0, am: 0}; EX.slots.forEach(s => counts[palState(s.qid)]++);
+  const items = EX.slots.map((s, i) => ({s, i})).filter(o => mock.secs[o.s.si].part === curPart);
+  const secAns = sec.attempt ? sec.qs.filter(answered).length : null;
+  render(`<div class="exbar"><div class="row" style="justify-content:space-between"><b>${esc(subj(EX.sid).short)} · ${esc(EX.title)}</b><div class="row"><span class="mute small">Time left</span><span class="timer" id="tm">${hms(EX.left)}</span></div></div>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><div class="tabs">${parts.map(p => `<button class="${p === curPart ? 'on' : ''}" data-part="${esc(p)}">${esc(p)}</button>`).join('')}</div><button class="btn pill-fab" id="palbtn">Question palette</button></div></div>
+  <div class="exam"><div>
+    <div class="secinfo"><b>${esc(sec.title)}</b>${sec.attempt ? ` · you have answered ${secAns} (best ${sec.attempt} count)` : ''}${sec.words ? '<br><span class="small">Words: ' + sec.words.map(esc).join(', ') + '</span>' : ''}</div>
+    <div class="qcard" id="qc">
+      <div class="qhead"><b>Question ${EX.cur + 1}</b><span><span class="chip">${typeLabel(q)}</span> <span class="chip">${q.m} mark${q.m > 1 ? 's' : ''}</span></span></div>
+      ${qBodyHTML(q, EX.resp[q.id], {exam: 1, words: sec.words})}
+      <div class="exfoot"><div class="row"><button class="btn" id="mrk">Mark for Review &amp; Next</button><button class="btn" id="clr">Clear</button></div><div class="row"><button class="btn" id="bk" ${EX.cur ? '' : 'disabled'}>← Back</button><button class="btn pri" id="sn">Save &amp; Next</button></div></div>
+    </div></div>
+    <aside class="pal" id="pal"><div class="row" style="justify-content:space-between"><b>${esc(curPart)}</b><button class="btn ghost pill-fab" id="palx" aria-label="Close palette">✕</button></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>${counts.an} Answered</span><span><i style="background:var(--bad)"></i>${counts.na} Not answered</span><span><i style="border:1px solid var(--line)"></i>${counts.nv} Not visited</span><span><i style="background:var(--pur);border-radius:50%"></i>${counts.mr + counts.am} Marked</span></div>
+      <div class="pgrid">${items.map(o => `<button class="pq ${palState(o.s.qid)}${o.i === EX.cur ? ' cur' : ''}" data-i="${o.i}" aria-label="Question ${o.i + 1}">${o.i + 1}</button>`).join('')}</div>
+      <button class="btn sun" id="sub" style="width:100%">Submit paper</button></aside></div>`);
+  let pending = EX.resp[q.id] ?? null;
+  bindInputs($('#qc'), v => { pending = v; if (q.k === 'w' || q.k === 'vsa') { EX.resp[q.id] = v; ST.inprog = EX; save(); } }, q);
+  const commit = () => { if (pending == null || pending === '' || (typeof pending === 'object' && !Object.keys(pending).length)) delete EX.resp[q.id]; else EX.resp[q.id] = pending; };
+  const go = i => { EX.cur = Math.max(0, Math.min(EX.slots.length - 1, i)); ST.inprog = EX; save(); viewExam(); };
+  $('#sn').onclick = () => { commit(); delete EX.mark[q.id]; go(EX.cur + 1); };
+  $('#mrk').onclick = () => { commit(); EX.mark[q.id] = 1; go(EX.cur + 1); };
+  $('#clr').onclick = () => { delete EX.resp[q.id]; ST.inprog = EX; save(); viewExam(); };
+  $('#bk').onclick = () => go(EX.cur - 1);
+  app.querySelectorAll('.pq').forEach(b => b.onclick = () => { commit(); go(+b.dataset.i); });
+  app.querySelectorAll('[data-part]').forEach(b => b.onclick = () => { commit(); go(EX.slots.findIndex(s => mock.secs[s.si].part === b.dataset.part)); });
+  $('#palbtn').onclick = () => $('#pal').classList.add('open');
+  $('#palx').onclick = () => $('#pal').classList.remove('open');
+  $('#sub').onclick = () => {
+    commit(); const c = {an: 0, na: 0, nv: 0, mr: 0, am: 0}; EX.slots.forEach(s => c[palState(s.qid)]++);
+    const m = modal(`<h2>Submit the paper?</h2><table><tr><td>Answered</td><td class="n">${c.an + c.am}</td></tr><tr><td>Not answered</td><td class="n">${c.na + c.mr}</td></tr><tr><td>Not visited</td><td class="n">${c.nv}</td></tr><tr><td>Time left</td><td class="n">${hms(EX.left)}</td></tr></table>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="mc">Keep going</button><button class="btn sun" id="mg">Submit</button></div>`);
+    $('#mc', m).onclick = closeModal; $('#mg', m).onclick = () => { closeModal(); finishExam(); };
+  };
+  if (!timerId) {
+    let last = Date.now();
+    timerId = setInterval(() => {
+      const now = Date.now(); EX.left -= (now - last) / 1000; last = now;
+      const t = $('#tm'); if (t) { t.textContent = hms(EX.left); t.classList.toggle('low', EX.left < 900); }
+      if (Math.floor(EX.left) % 15 === 0) { ST.inprog = EX; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+      if (EX.left <= 0) { stopTimer(); finishExam(true); }
+    }, 1000);
+  }
+}
+function finishExam(auto) {
+  stopTimer();
+  const ex = EX, mock = D.s[ex.sid].mocks.find(x => x.id === ex.id);
+  const sc = mockScore(ex.sid, mock, ex.resp, {});
+  for (const s of ex.slots) { const q = D.byId.get(s.qid); if (q.k !== 'w') record(q, grade(q, ex.resp[q.id])); }
+  const att = {t: Date.now(), sid: ex.sid, score: sc.total, resp: ex.resp, wm: {}, used: Math.round(ex.total - Math.max(0, ex.left)), auto: !!auto};
+  (ST.att[ex.id] = ST.att[ex.id] || []).push(att); ST.att[ex.id] = ST.att[ex.id].slice(-8);
+  ST.lastRes = {sid: ex.sid, id: ex.id, t: att.t};
+  EX = null; ST.inprog = null; save(true);
+  location.hash = 'result'; if (location.hash === '#result') viewResult();
+}
+function viewResult() {
+  const lr = ST.lastRes; if (!lr || !ST.att[lr.id] || !D.s[lr.sid]) { location.hash = 'home'; return; }
+  const att = ST.att[lr.id].find(a => a.t === lr.t) || ST.att[lr.id].slice(-1)[0];
+  const mock = D.s[lr.sid].mocks.find(x => x.id === lr.id); att.wm = att.wm || {};
+  const sc = mockScore(lr.sid, mock, att.resp, att.wm); att.score = sc.total;
+  const typed = mock.secs.flatMap(s => s.qs).map(id => D.byId.get(id)).filter(q => q.k === 'w' && att.resp[q.id] && att.resp[q.id].trim() && att.wm[q.id]?.s == null);
+  let h = `<p class="crumb"><a href="#mocks-${lr.sid}">← ${esc(subj(lr.sid).short)} mock exams</a></p><h1>${esc(subj(lr.sid).short)} · ${esc(mock.title)}: result</h1>
+  <div class="hero"><div><div class="big">${fmtM(sc.total)} <span class="mute" style="font-size:.5em">/ ${sc.max}</span></div>
+    <div class="stats"><div class="stat"><b>${fmtM(sc.auto)}/${sc.autoMax}</b><span class="small mute">Part A, marked automatically</span></div><div class="stat"><b>${fmtM(sc.wr)}/${sc.wrMax}</b><span class="small mute">written parts marked so far</span></div><div class="stat"><b>${hms(att.used)}</b><span class="small mute">time used${att.auto ? ' (auto-submitted)' : ''}</span></div></div>
+    ${sc.pend ? `<div class="panel"><b>${sc.pend} written answer${sc.pend > 1 ? 's' : ''} still to mark.</b> Open each one below and mark it against the key points${SAMPLE ? ', or let Claude mark all typed answers at once' : ''}. Questions you wrote on paper: open them and mark yourself too.${SAMPLE && typed.length ? `<div class="row" style="margin-top:8px"><button class="btn pri" id="aiall">Mark ${typed.length} typed answer${typed.length > 1 ? 's' : ''} with Claude</button><span class="small mute" id="aist"></span></div>` : ''}</div>` : ''}</div>
+    <div class="card scroll"><table><thead><tr><th>Part</th><th class="n">Marks</th></tr></thead><tbody>${Object.entries(sc.parts).map(([p, v]) => `<tr><td>${esc(p)}${barHTML(v.max ? v.m / v.max : 0)}${v.pend ? `<span class="small mute">${v.pend} to mark</span>` : ''}</td><td class="n">${fmtM(v.m)} / ${v.max}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Review every question</h2><label class="row"><input type="checkbox" id="onlyw" style="width:20px;height:20px"> Only wrong, unanswered or unmarked</label></div><div id="rv">`;
+  let n = 0;
+  for (const s of mock.secs) {
+    h += `<h3 style="margin-top:18px">${esc(s.part)} · ${esc(s.title)}</h3>`;
+    for (const id of s.qs) {
+      const q = D.byId.get(id), r = grade(q, att.resp[id], {wm: att.wm[id]}); n++;
+      const chip = r.st === 'correct' ? `<span class="chip ok">${fmtM(r.m)} / ${q.m}</span>` : r.st === 'partial' ? `<span class="chip">${fmtM(r.m)} / ${q.m}</span>` : r.st === 'wrong' ? `<span class="chip bad">${fmtM(r.m)} / ${q.m}</span>` : r.st === 'pending' ? '<span class="chip">To mark</span>' : '<span class="chip">Not answered</span>';
+      h += `<details class="rv" data-st="${r.st}" data-id="${esc(id)}"><summary><b>Q${n}</b> ${chip} <span class="small mute">${esc(q.q.slice(0, 90))}${q.q.length > 90 ? '…' : ''}</span></summary><div data-box></div></details>`;
+    }
+  }
+  render(h + '</div>');
+  const fill = d => {
+    const id = d.dataset.id, q = D.byId.get(id), box = d.querySelector('[data-box]'), sec = mock.secs.find(s => s.qs.includes(id));
+    const r = grade(q, att.resp[id], {wm: att.wm[id]}); const wm = att.wm[id];
+    let b = qBodyHTML(q, att.resp[id], {lock: true, show: q.k !== 'w', words: sec.words});
+    if (q.k === 'w') {
+      b += (wm?.by === 'claude' ? aiResultHTML(wm, q) : '') + explHTML(q) + selfMarkHTML(q, wm?.s);
+      if (SAMPLE && att.resp[id]?.trim()) b += `<div class="row" style="margin-top:8px"><button class="btn sm" data-ai="${esc(id)}">${wm?.by === 'claude' ? 'Mark again with Claude' : 'Mark with Claude'}</button><span class="small mute" data-aist></span></div>`;
+    } else {
+      b += verdictHTML(r, q);
+      if (q.k === 'vsa' && r.st === 'wrong' && att.resp[id]) b += `<div class="panel" style="margin-top:8px">Checked by key words. If your answer means the same, <button class="btn sm" data-vok="${esc(id)}">count it as right</button></div>`;
+      b += explHTML(q);
+    }
+    box.innerHTML = b; bindExplain(box);
+    box.querySelectorAll('.marks button').forEach(x => x.onclick = () => { att.wm[id] = {s: +x.dataset.m, by: 'self'}; record(q, {st: 'x', m: +x.dataset.m}); save(); keepOpen(id); });
+    box.querySelectorAll('[data-vok]').forEach(x => x.onclick = () => { att.wm[id] = {s: 1, by: 'self'}; save(); keepOpen(id); });
+    box.querySelectorAll('[data-ai]').forEach(x => x.onclick = async () => {
+      const st = box.querySelector('[data-aist]'); x.disabled = true; st.textContent = 'Claude is marking…';
+      try { const rr = await claudeMark(q, att.resp[id]); att.wm[id] = rr; record(q, {st: 'x', m: rr.s}); save(); keepOpen(id); } catch (e) { x.disabled = false; st.textContent = aiErr(e); }
+    });
+  };
+  const keepOpen = id => { const y = window.scrollY; viewResult(); const d = app.querySelector(`details[data-id="${CSS.escape(id)}"]`); if (d) { d.open = true; fill(d); } window.scrollTo(0, y); };
+  app.querySelectorAll('details.rv').forEach(d => d.addEventListener('toggle', () => { if (d.open && !d.dataset.done) { d.dataset.done = 1; fill(d); } }));
+  $('#onlyw').onchange = e => app.querySelectorAll('details.rv').forEach(d => d.hidden = e.target.checked && d.dataset.st === 'correct');
+  const all = $('#aiall'); if (all) all.onclick = async () => {
+    all.disabled = true; let k = 0;
+    for (const q of typed) {
+      $('#aist').textContent = `Marking ${++k} of ${typed.length}…`;
+      try { const rr = await claudeMark(q, att.resp[q.id]); att.wm[q.id] = rr; record(q, {st: 'x', m: rr.s}); save(); }
+      catch (e) { $('#aist').textContent = aiErr(e); all.disabled = false; return; }
+    }
+    viewResult();
+  };
+}
+
+/* ---------- progress ---------- */
+function viewProgress() {
+  let h = `<h1>Your progress</h1><p class="mute">Saved ${dbRef ? 'to your account, so it follows you to your phone and other devices' : 'in this browser'}.</p><div class="seclist">`;
+  for (const s of D.subjects.filter(x => x.ready)) {
+    const d = D.s[s.id];
+    const ids = Object.keys(ST.q).filter(id => id.startsWith(s.id + '-'));
+    const n = ids.length, c = ids.filter(id => ST.q[id].l).length;
+    const hist = Object.entries(ST.att).filter(([id]) => id.startsWith(s.id + '-')).flatMap(([id, l]) => l.map(a => ({id, ...a}))).sort((a, b) => a.t - b.t);
+    h += `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(s.name)}</h2><a class="btn sm" href="#s-${s.id}">Open</a></div><div class="toprow"><b>Questions</b>${barHTML(n ? c / n : null)}<span class="small mute">${n ? Math.round(c / n * 100) + '% right of ' + n + ' tried' : 'not started'}</span></div>`;
+    if (d) { const rows = d.chapters.map(ch => ({ch, a: acc(poolFor(s.id, ch.n))})).filter(r => r.a.n >= 3).sort((x, y) => x.a.p - y.a.p).slice(0, 4);
+      if (rows.length) h += '<p class="small mute" style="margin:8px 0 0">Weakest chapters</p>' + rows.map(r => `<div class="toprow"><a href="#c-${s.id}-${r.ch.n}">${esc(r.ch.name)}</a>${barHTML(r.a.p)}<span class="small mute">${Math.round(r.a.p * 100)}% of ${r.a.n}</span></div>`).join(''); }
+    if (hist.length) h += '<p class="small mute" style="margin:8px 0 0">Mock papers</p>' + hist.map(a => `<div class="toprow"><span>${esc('Mock ' + +a.id.slice(-2))} <span class="small mute">${new Date(a.t).toLocaleDateString()}</span></span>${barHTML(Math.max(0, a.score || 0) / 80)}<span class="small">${fmtM(a.score || 0)} / 80</span></div>`).join('');
+    h += '</div>';
+  }
+  h += `</div><div class="row" style="margin-top:24px"><button class="btn" id="reset">Reset all progress</button></div>`;
+  render(h);
+  $('#reset').onclick = () => {
+    const m = modal('<h2>Reset all progress?</h2><p>This clears every answer, score and unfinished exam, on all your devices.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="mc">Cancel</button><button class="btn sun" id="mg">Reset</button></div>');
+    $('#mc', m).onclick = closeModal; $('#mg', m).onclick = () => { closeModal(); ST = blank(); EX = null; save(true); viewProgress(); };
+  };
+}
+
+init();
+}
+</script>
+</body>
+</html>
