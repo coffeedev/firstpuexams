@@ -211,7 +211,7 @@ async function connect() {
 /* ---------- data ---------- */
 const prog = {};
 async function getJSON(name) {
-  const r = await fetch('data/' + name); if (!r.ok) throw new Error(name + ' ' + r.status);
+  const r = await fetch('data/' + name, { cache: 'no-cache' }); if (!r.ok) throw new Error(name + ' ' + r.status);
   const reader = r.body.getReader(); let got = 0; const chunks = [];
   for (;;) { const {done, value} = await reader.read(); if (done) break; chunks.push(value); got += value.length; prog[name] = got; const el = $('#lp'); if (el) el.textContent = (Object.values(prog).reduce((a, b) => a + b, 0) / 1024).toFixed(0) + ' KB received'; }
   const all = new Uint8Array(got); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
