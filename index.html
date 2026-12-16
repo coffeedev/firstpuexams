@@ -149,7 +149,7 @@ details.rv summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-w
 <p>Questions are taken from the Department's revised question banks 2024-25, which remain the property of the Department, and are reproduced only for non-commercial educational practice. The answers, explanations, worked solutions and mock papers were written for this app.</p>
 <p>Everything is provided "as is", without warranty of any kind. Answers may contain errors. The author is not responsible for any and all wrong answers, including errors made inadvertently, or for any loss arising from their use. Check doubtful points with your prescribed textbook and lecturer. Mock papers follow the published board pattern but are not official question papers, and scores here do not predict board results.</p>
 <p>Your progress is stored in your own browser; no personal data is collected by this site.</p>
-<p class="ver">Version 0.3</p>
+<p class="ver">Version 0.4</p>
 </div></footer>
 <div id="modal"></div>
 
@@ -327,10 +327,10 @@ function richText(s, fn = esc) {
   // lines with " | " become table rows; "! " marks a header row; "** " a bold line
   const L = String(s).split('\n'); let out = '', tb = null;
   const flush = () => { if (tb) { out += '<div class="tw"><table class="dt">' + tb.join('') + '</table></div>'; tb = null; } };
-  const num = c => /^[-–(]?₹?\s?[\d,]+(\.\d+)?\)?%?$/.test(c.trim());
+  const num = c => /^[-–−(]?₹?\s?[\d,]+(\.\d+)?\)?%?$/.test(c.trim());
   for (const ln of L) {
     if (ln.includes(' | ') || /^!?\s*\|/.test(ln)) {
-      const hd = ln.startsWith('! '); const cells = (hd ? ln.slice(2) : ln).split(/ \|(?: |$)/);
+      const hd = ln.startsWith('! '); const cells = (hd ? ln.slice(2) : ln).split(/ \|(?= |$)/);
       tb = tb || []; tb.push('<tr>' + cells.map(c => hd ? `<th>${fn(c.trim())}</th>` : `<td${num(c) ? ' class="n"' : ''}>${fn(c.trim())}</td>`).join('') + '</tr>');
     } else { flush(); out += ln.startsWith('** ') ? `<b class="sh">${fn(ln.slice(3))}</b>` : `<span class="ln">${fn(ln)}</span>`; }
   }
@@ -492,7 +492,7 @@ function viewHome() {
 }
 
 function poolFor(sid, ch, types) {
-  return D.s[sid].bank.filter(q => (ch == null || q.ch === ch) && (!types || types === 'all' || (types === 'one' ? q.k !== 'w' : q.k === 'w')));
+  return D.s[sid].bank.filter(q => !q.mockonly && (ch == null || q.ch === ch) && (!types || types === 'all' || (types === 'one' ? q.k !== 'w' : q.k === 'w')));
 }
 function viewSubject(sid) {
   const d = D.s[sid], s = subj(sid); const all = poolFor(sid, null), a = acc(all);
