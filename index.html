@@ -60,7 +60,10 @@ footer.site{border-top:1px solid var(--line);padding:16px 0;text-align:center;fo
 .subj h3{margin:0}
 .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .qhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
-.qtext{font:18px/1.6 Literata,Georgia,serif;white-space:pre-line}
+.qtext{font:18px/1.6 Literata,Georgia,serif}
+.qtext .ln,.sol .ln{display:block;min-height:.4em}.sh{display:block;margin:12px 0 4px}
+.tw{overflow-x:auto;margin:8px 0}.dt{border-collapse:collapse;font:15px/1.45 Figtree,system-ui,sans-serif;min-width:60%}
+.dt td,.dt th{border:1px solid #d9d2c7;padding:4px 10px;vertical-align:top;text-align:left}.dt th{background:#f6f1e8;font-weight:600}.dt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .opts{display:grid;gap:8px;margin-top:14px}
 .opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px;background:var(--card)}
 .opt:hover{border-color:var(--acc)}
@@ -287,6 +290,17 @@ function readHelp(q) {
   else if (q.k === 'match') tips.push('Do the pairs you are sure of first. Each item in column B is used only once, so the last ones fall into place. Write answers as a-ii, b-iv and so on.');
   else if (q.k === 'vsa') { tips.push('One word or one sentence. "Expand" means write the full form. "Give an example" needs one real name, not a definition.'); }
   else if (q.k === 'tf') tips.push('Look for absolute words (always, never, only, all). One wrong word makes the whole statement false.');
+  else if (q.sol && q.m >= 6 && /journal|cash book|ledger|reconciliation|trial balance|rectif|depreciation|trading|financial statements|accounting equation|purchases book|sales book|petty|cost of goods|profit/i.test(q.q)) {
+    tips.push('<b>This is a problem.</b> Work it on paper in the proper format, then compare with the worked solution (or photograph your page for Claude to mark). Marks are given step by step: correct entries, workings and totals.');
+    const fmt = [[/journal/i, 'Journal columns: Date | Particulars | L.F. | Debit ₹ | Credit ₹. Write the debit account with "Dr.", the credit account below it with "To", and a narration in brackets.'],
+      [/cash book/i, 'Cash book: receipts on the left (Dr.), payments on the right (Cr.). Balance it at the end: "By Balance c/d", then "To Balance b/d".'],
+      [/reconciliation/i, 'BRS: start from the balance given, then add or less each item. Ask: did this item make the other book\'s balance higher or lower?'],
+      [/trial balance/i, 'Trial balance: assets, expenses, drawings and losses go in the debit column; capital, liabilities, incomes and gains in the credit column. Both totals must agree.'],
+      [/rectif/i, 'Rectification: first write the entry that was made wrongly, then the correct entry, and pass the entry that turns one into the other.'],
+      [/depreciation/i, 'Depreciation: work out the depreciation per year first (show the working), remember part-year periods, then prepare the accounts year by year.'],
+      [/trading|financial statements|balance sheet/i, 'Final accounts: Trading A/c gives gross profit, P&L A/c gives net profit, then the Balance Sheet. Every adjustment is shown twice.']];
+    for (const [re, t] of fmt) if (re.test(q.q)) { tips.push(t); break; }
+  }
   else {
     const any = q.q.match(/any\s+(two|three|four|five|six|\d+)/i);
     for (const [re, label, tip] of VERBS) if (re.test(q.q)) { tips.push(`<b>Command word: ${label}.</b> ${tip}`); break; }
@@ -301,10 +315,23 @@ function readHelp(q) {
 function readHTML(q, open) { const t = readHelp(q); return t.length ? `<details class="read"${open ? ' open' : ''}><summary>How to read this question</summary><ul class="notes">${t.map(x => `<li>${x}</li>`).join('')}</ul></details>` : ''; }
 
 /* ---------- question rendering ---------- */
+function richText(s, fn = esc) {
+  // lines with " | " become table rows; "! " marks a header row; "** " a bold line
+  const L = String(s).split('\n'); let out = '', tb = null;
+  const flush = () => { if (tb) { out += '<div class="tw"><table class="dt">' + tb.join('') + '</table></div>'; tb = null; } };
+  const num = c => /^[-–(]?₹?\s?[\d,]+(\.\d+)?\)?%?$/.test(c.trim());
+  for (const ln of L) {
+    if (ln.includes(' | ') || /^!?\s*\|/.test(ln)) {
+      const hd = ln.startsWith('! '); const cells = (hd ? ln.slice(2) : ln).split(/ \|(?: |$)/);
+      tb = tb || []; tb.push('<tr>' + cells.map(c => hd ? `<th>${fn(c.trim())}</th>` : `<td${num(c) ? ' class="n"' : ''}>${fn(c.trim())}</td>`).join('') + '</tr>');
+    } else { flush(); out += ln.startsWith('** ') ? `<b class="sh">${fn(ln.slice(3))}</b>` : `<span class="ln">${fn(ln)}</span>`; }
+  }
+  flush(); return out;
+}
 function blankify(s) { return esc(s).replace(/_{3,}/g, '<b>_____</b>'); }
 function qBodyHTML(q, resp, o = {}) {
   const lock = o.lock, show = o.show;
-  let h = `<div class="qtext">${q.k === 'fib' ? blankify(q.q) : esc(q.q)}</div>`;
+  let h = `<div class="qtext">${q.k === 'fib' ? blankify(q.q) : richText(q.q)}</div>`;
   if (q.k === 'mcq' || q.k === 'tf') {
     const opts = q.k === 'tf' ? ['True', 'False'] : q.o; const corr = q.k === 'tf' ? (q.a ? 0 : 1) : q.a; const chosen = q.k === 'tf' ? (resp == null ? -1 : resp ? 0 : 1) : resp;
     h += '<div class="opts" role="radiogroup">' + opts.map((t, i) => { let c = chosen === i ? ' sel' : ''; if (show) { if (i === corr) c += ' right'; else if (chosen === i) c += ' wrong'; }
@@ -319,7 +346,7 @@ function qBodyHTML(q, resp, o = {}) {
   } else if (q.k === 'vsa') {
     h += `<div style="margin-top:14px"><label class="small mute" for="vin">Your answer</label><input type="text" id="vin" autocomplete="off" value="${esc(resp || '')}" ${lock ? 'disabled' : ''}></div>`;
   } else {
-    h += `<div style="margin-top:14px"><label class="small mute" for="win">Your answer${o.exam ? ' (type it, or write on paper and mark yourself after submitting)' : ''}</label><textarea id="win" ${lock ? 'disabled' : ''} placeholder="Write your points here…">${esc(resp || '')}</textarea></div>`;
+    h += `<div style="margin-top:14px"><label class="small mute" for="win">Your answer${o.exam ? ' (type it, or write on paper and mark yourself after submitting)' : ''}</label><textarea id="win" ${lock ? 'disabled' : ''} placeholder="${q.sol ? 'Work it out on paper, or type your answer here…' : 'Write your points here…'}">${esc(resp || '')}</textarea></div>`;
   }
   return h;
 }
@@ -342,8 +369,9 @@ function answerText(q) {
 }
 function explHTML(q) {
   let h = '<div class="expl">';
-  if (q.k === 'w') h += `<section class="k1"><h4>Model answer: key points (${q.m} marks)</h4><ol>${q.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ol></section>`;
-  else h += `<section class="k1"><h4>Correct answer</h4><div class="ai">${esc(answerText(q))}</div></section>`;
+  if (q.k === 'w' && q.pts.length) h += `<section class="k1"><h4>${q.sol ? 'Key results to check' : 'Model answer: key points'} (${q.m} marks)</h4><ol>${q.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ol></section>`;
+  if (q.sol) h += `<section class="k1"><h4>Worked solution</h4><div class="sol">${richText(q.sol)}</div></section>`;
+  if (q.k !== 'w') h += `<section class="k1"><h4>Correct answer</h4><div class="ai">${esc(answerText(q))}</div></section>`;
   if (q.x) h += `<section class="k2"><h4>Why</h4><div>${esc(q.x)}</div></section>`;
   const ch = D.s[q.sid]?.ch[q.ch];
   if (ch && !q.inMock) h += `<section class="k3"><h4>Chapter: ${esc(ch.name)}</h4><div class="small"><a href="#c-${q.sid}-${q.ch}">Revise this chapter's key ideas</a></div></section>`;
@@ -375,7 +403,7 @@ Question (${q.m} marks): ${q.q}
 
 Model answer key points (from the answer key; any correct equivalent points count, and "any N" questions need only N points):
 ${q.pts ? q.pts.map((p, i) => (i + 1) + '. ' + p).join('\n') : q.a}
-
+${q.sol ? '\nModel worked solution (for a problem, give step marks for correct entries, workings and totals; an arithmetic slip loses only the marks that depend on it):\n' + q.sol + '\n' : ''}
 Student's answer${images ? ' is in the attached photo(s) of handwritten work' : ''}:
 ${images ? '(see image)' : text}
 
@@ -397,7 +425,7 @@ function bindExplain(el) {
     const prompt = `A Karnataka First PU (Class 11) ${sn} student did not understand this question and its answer. Explain it simply, as a friendly lecturer would, in under 150 words: what the question is really asking, the concept behind it, and an easy way to remember it. Use plain English and a short everyday example. No headings, no markdown.
 
 Question: ${q.q}
-${q.o ? 'Options: ' + q.o.join(' | ') + '\n' : ''}Answer: ${q.k === 'w' ? q.pts.join('; ') : answerText(q)}
+${q.o ? 'Options: ' + q.o.join(' | ') + '\n' : ''}Answer: ${q.k === 'w' ? q.pts.join('; ') : answerText(q)}${q.sol ? '\nWorked solution:\n' + q.sol : ''}
 ${q.x ? 'Explanation given: ' + q.x : ''}`;
     try { await SAMPLE(prompt, {onText: ({text}) => { out.textContent = text; }}); } catch (e) { out.textContent = e.text || aiErr(e); }
     b.disabled = false;
