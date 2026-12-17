@@ -46,5 +46,21 @@
   "group": "First language",
   "ready": true,
   "desc": "13 lessons of the Shevadhi textbook plus grammar, translation and unseen passages."
+ },
+ {
+  "id": "cs",
+  "name": "Computer Science",
+  "short": "Computer Science",
+  "group": "Elective (CEBA)",
+  "ready": true,
+  "desc": "11 chapters, from computer systems and number systems to Python lists, dictionaries and societal impact."
+ },
+ {
+  "id": "bm",
+  "name": "Basic Mathematics",
+  "short": "Basic Maths",
+  "group": "Elective (MSBA)",
+  "ready": true,
+  "desc": "17 chapters: number theory, sets, indices, logarithms, progressions, equations, inequalities, interest, annuities, commercial arithmetic, trigonometry and coordinate geometry."
  }
 ]

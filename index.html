@@ -62,7 +62,7 @@ footer.site{border-top:1px solid var(--line);padding:16px 0;text-align:center;fo
 .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .qhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
 .qtext{font:18px/1.6 Literata,Georgia,serif}
-.qtext .ln,.sol .ln{display:block;min-height:.4em}.sh{display:block;margin:12px 0 4px}
+.qtext .ln,.sol .ln{display:block;min-height:.4em}pre.code{font-family:ui-monospace,Consolas,'Courier New',monospace;font-size:.92em;background:#f4f1fb;border:1px solid #ddd6f3;border-radius:8px;padding:8px 10px;margin:6px 0;white-space:pre;overflow-x:auto;line-height:1.45}.sh{display:block;margin:12px 0 4px}
 .tw{overflow-x:auto;margin:8px 0}.dt{border-collapse:collapse;font:15px/1.45 Figtree,system-ui,sans-serif;min-width:60%}
 .dt td,.dt th{border:1px solid var(--line);padding:4px 10px;vertical-align:top;text-align:left}.dt th{background:var(--panel);font-weight:600}.dt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .opts{display:grid;gap:8px;margin-top:14px}
@@ -150,7 +150,7 @@ details.rv summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-w
 <p>Questions are taken from the Department's revised question banks 2024-25, which remain the property of the Department, and are reproduced only for non-commercial educational practice. The answers, explanations, worked solutions and mock papers were written for this app.</p>
 <p>Everything is provided "as is", without warranty of any kind. Answers may contain errors. The author is not responsible for any and all wrong answers, including errors made inadvertently, or for any loss arising from their use. Check doubtful points with your prescribed textbook and lecturer. Mock papers follow the published board pattern but are not official question papers, and scores here do not predict board results.</p>
 <p>Your progress is stored in your own browser; no personal data is collected by this site.</p>
-<p class="ver">Version 0.6</p>
+<p class="ver">Version 0.8</p>
 </div></footer>
 <div id="modal"></div>
 
@@ -336,7 +336,10 @@ function richText(s, fn = esc) {
   const L = String(s).split('\n'); let out = '', tb = null;
   const flush = () => { if (tb) { out += '<div class="tw"><table class="dt">' + tb.join('') + '</table></div>'; tb = null; } };
   const num = c => /^[-–−(]?₹?\s?[\d,]+(\.\d+)?\)?%?$/.test(c.trim());
+  let code = null;
   for (const ln of L) {
+    if (ln.trim() === '```') { if (code) { flush(); out += '<pre class="code">' + esc(code.join('\n')) + '</pre>'; code = null; } else code = []; continue; }
+    if (code) { code.push(ln); continue; }
     if (ln.includes(' | ') || /^!?\s*\|/.test(ln)) {
       const hd = ln.startsWith('! '); const cells = (hd ? ln.slice(2) : ln).split(/ \|(?= |$)/);
       tb = tb || []; tb.push('<tr>' + cells.map(c => hd ? `<th>${fn(c.trim())}</th>` : `<td${num(c) ? ' class="n"' : ''}>${fn(c.trim())}</td>`).join('') + '</tr>');
@@ -393,7 +396,7 @@ function answerText(q) {
 }
 function explHTML(q) {
   let h = '<div class="expl">';
-  if (q.k === 'w' && q.pts.length) h += `<section class="k1"><h4>${q.sol ? 'Key results to check' : 'Model answer: key points'} (${q.m} marks)</h4><ol>${q.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ol></section>`;
+  if (q.k === 'w' && q.pts.length) h += `<section class="k1"><h4>${q.sol ? 'Key results to check' : 'Model answer: key points'} (${q.m} marks)</h4><ol>${q.pts.map(p => `<li>${p.includes('```') ? richText(p) : esc(p)}</li>`).join('')}</ol></section>`;
   if (q.sol) h += `<section class="k1"><h4>Worked solution</h4><div class="sol">${richText(q.sol)}</div></section>`;
   if (q.k !== 'w') h += `<section class="k1"><h4>Correct answer</h4><div class="ai">${esc(answerText(q))}</div></section>`;
   if (q.x) h += `<section class="k2"><h4>Why</h4><div>${esc(q.x)}</div></section>`;
