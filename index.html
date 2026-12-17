@@ -28,7 +28,7 @@ header.top .wrap{display:flex;align-items:center;gap:14px;min-height:56px;flex-w
 nav.main{display:flex;gap:4px;overflow-x:auto;flex:1}
 nav.main a{color:var(--bandink);opacity:.85;text-decoration:none;padding:10px 12px;border-radius:6px;white-space:nowrap;flex:none}
 nav.main a.on,nav.main a:hover{background:var(--hdr);opacity:1}
-.sync{font-size:13px;color:var(--bandink);opacity:.8;white-space:nowrap}
+.sync{text-decoration:none;font-size:13px;color:var(--bandink);opacity:.8;white-space:nowrap}
 main{padding:24px 0 64px}
 footer.site{border-top:1px solid var(--line);padding:16px 0;text-align:center;font-size:13px;color:var(--mute)}footer.site p{margin:6px auto;max-width:760px}footer.site .ver{font-size:12px;opacity:.8}footer.site .copy{font-weight:600;color:var(--ink,inherit)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-decoration:none;color:var(--ink);font-weight:600}
@@ -82,8 +82,9 @@ footer.site{border-top:1px solid var(--line);padding:16px 0;text-align:center;fo
 .gaptext{line-height:2.3}.gapw{white-space:nowrap}input[type=text].gapin{display:inline-block;width:8.5em;min-height:34px;padding:2px 8px;margin:2px 4px;vertical-align:baseline}.gapin.right{border-color:var(--ok);background:var(--okbg)}.gapin.wrong{border-color:var(--bad);background:var(--badbg)}.gapok{color:var(--ok);font-weight:600;margin-right:4px}
 .mrow.right{border-color:var(--ok);background:var(--okbg)}.mrow.wrong{border-color:var(--bad);background:var(--badbg)}
 @media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
-select,input[type=text],textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px;font-size:16px;width:100%}
+select,input[type=text],input[type=password],textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px;font-size:16px;width:100%}
 textarea{min-height:140px;line-height:1.5;resize:vertical}
+.synccode{font-family:ui-monospace,Consolas,monospace;font-size:18px;word-break:break-all;background:var(--panel);border-radius:10px;padding:12px 14px;user-select:all}
 .verdict{margin-top:16px;border-radius:10px;padding:12px 14px;font-weight:700}
 .verdict.ok{background:var(--okbg);color:var(--ok)}.verdict.bad{background:var(--badbg);color:var(--bad)}.verdict.neu{background:var(--panel)}
 .expl{margin-top:12px;display:grid;gap:10px}
@@ -141,7 +142,7 @@ details.rv summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-w
 <header class="top"><div class="wrap">
   <a class="brand" href="#home"><i></i>First PU Commerce</a>
   <nav class="main" id="nav"></nav>
-  <span class="sync" id="sync"></span>
+  <a class="sync" id="sync" href="#progress"></a>
 </div></header>
 <main><div class="wrap" id="app"><div class="loading"><h2>Loading question banks…</h2><p class="mute" id="lp">Starting</p></div></div></main>
 <footer class="site"><div class="wrap">
@@ -149,8 +150,8 @@ details.rv summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-w
 <p>This is an independent study aid. It is not affiliated with, endorsed by or connected to the Department of School Education (Pre-University), Karnataka, or the Karnataka School Examination and Assessment Board (KSEAB).</p>
 <p>Questions are taken from the Department's revised question banks 2024-25, which remain the property of the Department, and are reproduced only for non-commercial educational practice. The answers, explanations, worked solutions and mock papers were written for this app.</p>
 <p>Everything is provided "as is", without warranty of any kind. Answers may contain errors. The author is not responsible for any and all wrong answers, including errors made inadvertently, or for any loss arising from their use. Check doubtful points with your prescribed textbook and lecturer. Mock papers follow the published board pattern but are not official question papers, and scores here do not predict board results.</p>
-<p>Your progress is stored in your own browser; no personal data is collected by this site.</p>
-<p class="ver">Version 0.9</p>
+<p>Privacy: your progress is stored in your own browser. If you turn on "Sync across devices", your email address (used only as your user ID; no email is ever sent to it) and your progress (answers, marks and mock scores) are also stored on a Cloudflare server run by the author, so you can open them on your other devices. Your sync code is kept only in hashed form and cannot be recovered if lost. Sync accounts that never save progress are deleted after 7 days, and accounts unused for 2 years are deleted. Students under 18 should turn on sync only with a parent or guardian's consent. You can delete your sync account at any time from the Progress page. Sign-up uses Cloudflare Turnstile to block automated sign-ups.</p>
+<p class="ver">Version 1.0</p>
 </div></footer>
 <div id="modal"></div>
 
@@ -172,8 +173,50 @@ function save(now) {
   try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {}
   dbDirty = true; clearTimeout(dbTimer); dbTimer = setTimeout(pushDb, now ? 50 : 4000);
 }
+/* ---------- cloud sync (GitHub Pages copy): Cloudflare Worker + D1, email + sync code ---------- */
+const CS = {url: '', app: 'kar-1puc', site: '', email: '', code: '', on: false, busy: false, msg: '', mode: 'new'};
+function csLoadCfg() { try { const c = JSON.parse(localStorage.getItem('fpuc-sync2')); if (c && c.email && c.code) { CS.email = c.email; CS.code = c.code; CS.on = true; } } catch (e) {} }
+function csSaveCfg() { try { if (CS.on) localStorage.setItem('fpuc-sync2', JSON.stringify({email: CS.email, code: CS.code})); else localStorage.removeItem('fpuc-sync2'); } catch (e) {} }
+async function csCall(path, extra) {
+  const r = await fetch(CS.url.replace(/\/$/, '') + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({app: CS.app, email: CS.email, code: CS.code, ...extra})});
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const e = new Error(j.error || ('HTTP ' + r.status)); e.code = j.error || r.status; throw e; }
+  return j;
+}
+async function csPull() {
+  const j = await csCall('/sync/load');
+  if (j.data) try { const r = JSON.parse(j.data); if (r && r.v === 1) { ST = merge(ST, r); try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} } } catch (e) {}
+}
+const csErr = e => ({bad_login: 'The email and sync code do not match.', rate_limited: 'Too many tries from this network. Wait an hour and try again.', busy: 'Sign-ups are paused for today. Try again tomorrow.',
+  account_exists: 'This email already has a sync account. Choose "I have a sync code" and enter its code. If the code is lost, that progress cannot be recovered; sign up with a different email.',
+  bot_check_failed: 'The "not a robot" check did not pass. Try it again.', consent_required: 'Please tick the consent box.', disposable_email: 'Throwaway email addresses are not accepted. Use your usual email.',
+  bad_email: 'Check the email address.'}[e.code] || 'Could not reach the sync server. Check your connection and try again.');
+async function csPush() {
+  if (!CS.on || !CS.url || CS.busy) return;
+  CS.busy = true;
+  try { await csCall('/sync/save', {data: JSON.stringify(ST)}); setSync('Synced'); }
+  catch (e) { setSync(e.code === 'bad_login' ? 'Sync code rejected' : 'Saved on this device (sync offline)'); }
+  CS.busy = false;
+}
+async function csStart() {
+  try { const r = await fetch('data/sync.json', {cache: 'no-cache'}); if (r.ok) { const c = await r.json(); CS.url = c.url || ''; CS.app = c.app || CS.app; CS.site = c.turnstile || ''; } } catch (e) {}
+  if (!CS.url) return;
+  csLoadCfg(); if (!CS.on) { setSync('Saved on this device'); if (!EX && (location.hash || '') === '#progress') route(); return; }
+  try { await csPull(); setSync('Synced'); if (!EX) route(); csPush(); }
+  catch (e) { setSync(e.code === 'bad_login' ? 'Sync code rejected' : 'Saved on this device (sync offline)'); }
+}
+let tsReady = null, tsToken = '';
+function csTurnstile(el) {
+  tsToken = '';
+  if (!el) return;
+  if (CS.site === 'dev') { tsToken = 'ok'; el.textContent = '(bot check skipped in local testing)'; return; }
+  if (!tsReady) tsReady = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  tsReady.then(() => window.turnstile.render(el, {sitekey: CS.site, callback: t => { tsToken = t; }, 'expired-callback': () => { tsToken = ''; }, 'error-callback': () => { tsToken = ''; }}))
+    .catch(() => { el.textContent = 'The "not a robot" check could not load. Check your connection and reload the page.'; });
+}
 async function pushDb() {
-  if (!dbRef || dbBusy || !dbDirty) return;
+  if (!dbRef) { if (dbDirty) { dbDirty = false; csPush(); } return; }
+  if (dbBusy || !dbDirty) return;
   dbBusy = true; dbDirty = false;
   try { await dbRef.set({json: JSON.stringify(ST), upd: ST.upd}); setSync('Progress synced to your account'); } catch (e) { setSync('Saved on this device'); }
   dbBusy = false; if (dbDirty) pushDb();
@@ -190,7 +233,7 @@ function merge(a, b) {
   return out;
 }
 async function connect() {
-  if (!window.claude || !claude.use) { setSync('Saved on this device'); return; }
+  if (!window.claude || !claude.use) { setSync('Saved on this device'); csStart(); return; }
   claude.use('sample').then(async s => {
     SAMPLE = s || null;
     if (s) { try { const l = await s.limits(); SAMPLE_IMG = !!l?.images; } catch (e) {} }
@@ -764,8 +807,76 @@ function viewResult() {
 }
 
 /* ---------- progress ---------- */
+function csShowCode(code, first) {
+  const m = modal(`<h2>${first ? 'Your sync code' : 'Your sync code'}</h2>
+<p>${first ? 'Save this code now. You need it, with your email, to open your progress on another device.' : 'Use this code, with your email, to open your progress on another device.'} <b>If you lose it, your synced progress cannot be recovered.</b></p>
+<p class="synccode" id="scode">${esc(code)}</p>
+<div class="row"><button class="btn" id="scopy">Copy</button><button class="btn" id="sdl">Download as a file</button></div>
+${first ? '<label class="row small" style="margin-top:12px;gap:8px;align-items:center"><input type="checkbox" id="ssaved"> I have saved my sync code</label>' : ''}
+<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" id="mg" ${first ? 'disabled' : ''}>Done</button></div>`);
+  $('#scopy', m).onclick = async () => { try { await navigator.clipboard.writeText(code); $('#scopy', m).textContent = 'Copied'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('#scode', m)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
+  $('#sdl', m).onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`First PU exam bank: sync code\nEmail: ${CS.email}\nSync code: ${code}\n\nKeep this private. Anyone with your email and this code can see and change your progress.\n`], {type: 'text/plain'})); a.download = 'firstpu-sync-code.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  if (first) $('#ssaved', m).onchange = e => { $('#mg', m).disabled = !e.target.checked; };
+  $('#mg', m).onclick = () => { closeModal(); viewProgress(); };
+}
+function csCardHTML() {
+  if (CS.on) return `<div class="card" style="margin-top:24px"><h2 style="margin-top:0">Sync across devices</h2><p>Sync is on for <b>${esc(CS.email)}</b>. On your phone or another computer, open Progress, choose "I have a sync code", and enter this email and your sync code.</p><p class="small mute" id="csm">${esc(CS.msg)}</p><div class="row"><button class="btn pri" id="csnow">Sync now</button><button class="btn" id="cscode">Show my sync code</button><button class="btn" id="csoff">Turn off on this device</button><button class="btn" id="csdel">Delete my account</button></div></div>`;
+  const nw = CS.mode === 'new';
+  return `<div class="card" style="margin:0 0 24px"><h2 style="margin-top:0">Sync across devices</h2>
+<div class="tabs" style="margin-bottom:12px"><button class="${nw ? 'on' : ''}" data-csmode="new">Create a sync account</button><button class="${nw ? '' : 'on'}" data-csmode="have">I have a sync code</button></div>
+${nw ? `<p>Your email address is your user ID. We never send email to it. After sign-up you get a sync code: save it, because it is the only way to open your progress on another device and it cannot be recovered.</p>
+<label>Email<input type="text" id="cse" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(CS.email)}"></label>
+<label class="row small" style="margin-top:10px;gap:8px;align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" id="csc" style="margin-top:3px"> <span>I am 18 or older, or my parent or guardian agrees to my email and progress being stored for syncing, as described in the privacy note below.</span></label>
+<div id="cst" style="margin-top:10px;min-height:65px"></div>
+<p class="small" id="csm" style="color:var(--bad)">${esc(CS.msg)}</p><div class="row"><button class="btn pri" id="cssign">Create sync account</button></div>`
+  : `<p>Enter the email and sync code you got when you created your sync account. Progress from both devices is combined.</p>
+<div class="row"><label style="flex:1;min-width:200px">Email<input type="text" id="cse" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(CS.email)}"></label><label style="flex:1;min-width:260px">Sync code<input type="password" id="csk" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label></div>
+<p class="small" id="csm" style="color:var(--bad)">${esc(CS.msg)}</p><div class="row"><button class="btn pri" id="cslogin">Turn on sync</button></div>`}</div>`;
+}
+function csWire() {
+  const csMsg = t => { const m = $('#csm'); if (m) m.textContent = t; };
+  document.querySelectorAll('[data-csmode]').forEach(b => b.onclick = () => { const e = $('#cse'); if (e) CS.email = e.value.trim(); CS.mode = b.dataset.csmode; CS.msg = ''; viewProgress(); });
+  if ($('#cst')) csTurnstile($('#cst'));
+  if ($('#cssign')) $('#cssign').onclick = async () => {
+    const email = $('#cse').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return csMsg('Check the email address.');
+    if (!$('#csc').checked) return csMsg('Please tick the consent box.');
+    if (!tsToken) return csMsg('Please complete the "not a robot" check.');
+    $('#cssign').disabled = true; csMsg('Creating…');
+    try {
+      CS.email = email; CS.code = '';
+      const j = await csCall('/signup', {consent: true, turnstile: tsToken});
+      CS.code = j.sync_code; CS.on = true; csSaveCfg();
+      try { await csCall('/sync/save', {data: JSON.stringify(ST)}); setSync('Synced'); } catch (e) {}
+      CS.msg = 'Sync is on.'; csShowCode(j.sync_code, true);
+    } catch (e) {
+      $('#cssign').disabled = false; csMsg(csErr(e));
+      if (window.turnstile && CS.site !== 'dev') { try { turnstile.reset($('#cst')); } catch (x) {} tsToken = ''; }
+    }
+  };
+  if ($('#cslogin')) $('#cslogin').onclick = async () => {
+    const email = $('#cse').value.trim().toLowerCase(), code = $('#csk').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return csMsg('Check the email address.');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(code)) return csMsg('A sync code looks like xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx (letters a–f and digits).');
+    CS.email = email; CS.code = code; $('#cslogin').disabled = true; csMsg('Connecting…');
+    try { await csPull(); } catch (e) { CS.code = ''; $('#cslogin').disabled = false; return csMsg(csErr(e)); }
+    CS.on = true; csSaveCfg(); CS.msg = 'Sync is on.'; await csPush(); viewProgress();
+  };
+  if ($('#csnow')) $('#csnow').onclick = async () => { csMsg('Syncing…'); try { await csPull(); await csPush(); CS.msg = 'Synced just now.'; viewProgress(); } catch (e) { csMsg(csErr(e)); } };
+  if ($('#cscode')) $('#cscode').onclick = () => csShowCode(CS.code, false);
+  if ($('#csoff')) $('#csoff').onclick = () => {
+    const m = modal('<h2>Turn off sync on this device?</h2><p>Your progress stays in this browser and on the sync server. To turn sync on again here you will need your sync code, so make sure you have saved it.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="mc">Cancel</button><button class="btn" id="mk">Show my sync code</button><button class="btn pri" id="mg">Turn off</button></div>');
+    $('#mc', m).onclick = closeModal; $('#mk', m).onclick = () => csShowCode(CS.code, false);
+    $('#mg', m).onclick = () => { closeModal(); CS.on = false; CS.code = ''; CS.mode = 'have'; csSaveCfg(); setSync('Saved on this device'); CS.msg = ''; viewProgress(); };
+  };
+  if ($('#csdel')) $('#csdel').onclick = () => {
+    const m = modal('<h2>Delete your sync account?</h2><p>This removes your email, sync code and synced progress from the sync server, for every device. Progress in this browser is kept, and sync is turned off here.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="mc">Cancel</button><button class="btn sun" id="mg">Delete</button></div>');
+    $('#mc', m).onclick = closeModal;
+    $('#mg', m).onclick = async () => { closeModal(); try { await csCall('/account/delete'); CS.on = false; CS.code = ''; csSaveCfg(); setSync('Saved on this device'); CS.msg = 'Your sync account was deleted.'; } catch (e) { CS.msg = 'Could not delete: ' + csErr(e); } viewProgress(); };
+  };
+}
 function viewProgress() {
-  let h = `<h1>Your progress</h1><p class="mute">Saved ${dbRef ? 'to your account, so it follows you to your phone and other devices' : 'in this browser'}.</p><div class="seclist">`;
+  let h = `<h1>Your progress</h1><p class="mute">Saved ${dbRef ? 'to your account, so it follows you to your phone and other devices' : CS.on ? 'in this browser and synced for ' + esc(CS.email) : 'in this browser'}.</p><div class="seclist">`;
   for (const s of D.subjects.filter(x => x.ready)) {
     const d = D.s[s.id];
     const ids = Object.keys(ST.q).filter(id => id.startsWith(s.id + '-'));
@@ -777,8 +888,12 @@ function viewProgress() {
     if (hist.length) h += '<p class="small mute" style="margin:8px 0 0">Mock papers</p>' + hist.map(a => `<div class="toprow"><span>${esc('Mock ' + +a.id.slice(-2))} <span class="small mute">${new Date(a.t).toLocaleDateString()}</span></span>${barHTML(Math.max(0, a.score || 0) / 80)}<span class="small">${fmtM(a.score || 0)} / 80</span></div>`).join('');
     h += '</div>';
   }
-  h += `</div><div class="row" style="margin-top:24px"><button class="btn" id="reset">Reset all progress</button></div>`;
-  render(h);
+  h += `</div>`;
+  const csCard = !dbRef && CS.url ? csCardHTML() : '';
+  if (CS.on) h += csCard; else if (csCard) h = h.replace('<div class="seclist">', csCard + '<div class="seclist">');
+  h += `<div class="row" style="margin-top:24px"><button class="btn" id="reset">Reset all progress</button></div>`;
+  render(h); CS.msg = '';
+  if (csCard) csWire();
   $('#reset').onclick = () => {
     const m = modal('<h2>Reset all progress?</h2><p>This clears every answer, score and unfinished exam, on all your devices.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="mc">Cancel</button><button class="btn sun" id="mg">Reset</button></div>');
     $('#mc', m).onclick = closeModal; $('#mg', m).onclick = () => { closeModal(); ST = blank(); EX = null; save(true); viewProgress(); };

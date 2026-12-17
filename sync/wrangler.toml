@@ -1,0 +1,18 @@
+name = "exam-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://coffeedev.github.io"
+DAILY_SIGNUP_CAP = "2000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "exam-sync"
+database_id = "04cdf9ea-968f-4e0e-bc46-b74e000be76f"
+
+# Daily clean-up of unused accounts (03:00 UTC).
+[triggers]
+crons = ["0 3 * * *"]
+
+# Secret, set with `npx wrangler secret put TURNSTILE_SECRET` (never commit it).
