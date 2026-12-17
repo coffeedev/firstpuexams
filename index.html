@@ -79,6 +79,7 @@ footer.site{border-top:1px solid var(--line);padding:16px 0;text-align:center;fo
 .word.right{background:var(--okbg);border-color:var(--ok)}.word.wrong{background:var(--badbg);border-color:var(--bad)}
 .mt{display:grid;gap:8px;margin-top:14px}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.gaptext{line-height:2.3}.gapw{white-space:nowrap}input[type=text].gapin{display:inline-block;width:8.5em;min-height:34px;padding:2px 8px;margin:2px 4px;vertical-align:baseline}.gapin.right{border-color:var(--ok);background:var(--okbg)}.gapin.wrong{border-color:var(--bad);background:var(--badbg)}.gapok{color:var(--ok);font-weight:600;margin-right:4px}
 .mrow.right{border-color:var(--ok);background:var(--okbg)}.mrow.wrong{border-color:var(--bad);background:var(--badbg)}
 @media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
 select,input[type=text],textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 10px;font-size:16px;width:100%}
@@ -149,7 +150,7 @@ details.rv summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-w
 <p>Questions are taken from the Department's revised question banks 2024-25, which remain the property of the Department, and are reproduced only for non-commercial educational practice. The answers, explanations, worked solutions and mock papers were written for this app.</p>
 <p>Everything is provided "as is", without warranty of any kind. Answers may contain errors. The author is not responsible for any and all wrong answers, including errors made inadvertently, or for any loss arising from their use. Check doubtful points with your prescribed textbook and lecturer. Mock papers follow the published board pattern but are not official question papers, and scores here do not predict board results.</p>
 <p>Your progress is stored in your own browser; no personal data is collected by this site.</p>
-<p class="ver">Version 0.4</p>
+<p class="ver">Version 0.6</p>
 </div></footer>
 <div id="modal"></div>
 
@@ -243,7 +244,7 @@ async function init() {
 /* ---------- helpers ---------- */
 const subj = id => D.subjects.find(s => s.id === id);
 const chName = (sid, n) => D.s[sid]?.ch[n]?.name || ('Chapter ' + n);
-const typeLabel = q => ({mcq: 'Multiple choice', fib: 'Fill in the blank', match: 'Match the following', vsa: 'One word / one sentence', tf: 'True or false', w: q.m + '-mark answer'})[q.k];
+const typeLabel = q => ({mcq: 'Multiple choice', fib: 'Fill in the blank', match: 'Match the following', vsa: 'One word / one sentence', gap: 'Fill in the blanks', tf: 'True or false', w: q.m + '-mark answer'})[q.k];
 const isWritten = q => q.k === 'w';
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function seeded(n) { let x = n * 9301 + 49297; return () => (x = (x * 9301 + 49297) % 233280) / 233280; }
@@ -262,11 +263,17 @@ function record(q, res) {
 }
 
 /* ---------- grading ---------- */
+const gapHits = (q, rs) => q.a.map((a, i) => String(a).split('/').some(x => normTxt(x) === normTxt(rs[i])));
 function grade(q, r, opt = {}) {
   if (q.k === 'w') {
     const wm = opt.wm; if (wm && wm.s != null) return {st: wm.s >= q.m * 0.6 ? 'correct' : wm.s > 0 ? 'partial' : 'wrong', m: wm.s};
     if (!r || !String(r).trim()) return {st: 'blank', m: 0};
     return {st: 'pending', m: 0};
+  }
+  if (q.k === 'gap') {
+    const rs = Array.isArray(r) ? r : []; if (!rs.some(x => x && String(x).trim())) return {st: 'blank', m: 0};
+    const c = gapHits(q, rs).filter(Boolean).length, n = q.a.length, m = Math.round(c * q.m / n * 2) / 2;
+    return {st: c === n ? 'correct' : c ? 'partial' : 'wrong', m};
   }
   if (r == null || r === '' || (typeof r === 'object' && !Object.keys(r).length)) return {st: 'blank', m: 0};
   if (q.k === 'mcq') return r === q.a ? {st: 'correct', m: 1} : {st: 'wrong', m: 0};
@@ -294,6 +301,7 @@ const VERBS = [
 function readHelp(q) {
   const tips = [];
   if (q.k === 'mcq') { tips.push('Read the whole stem before the options. Decide what the question is about (a form, a principle, a document…).'); if (/\bnot\b|cannot|except|odd/i.test(q.q)) tips.push('<b>Negative question:</b> it asks for the option that does <i>not</i> fit. Three options will share a feature; pick the odd one out.'); tips.push('Cross out the options you know are wrong, then compare the rest.'); }
+  else if (q.k === 'gap') tips.push('Type one word or phrase in each box. Read the whole passage first: the subject, the time words (yesterday, now, by then) and the choices in brackets tell you the form.');
   else if (q.k === 'fib') tips.push('Read the sentence once with the blank, then try each word from the box. The grammar around the blank (a/an, singular/plural, a number) narrows the choice. Each word is used once.');
   else if (q.k === 'match') tips.push('Do the pairs you are sure of first. Each item in column B is used only once, so the last ones fall into place. Write answers as a-ii, b-iv and so on.');
   else if (q.k === 'vsa') { tips.push('One word or one sentence. "Expand" means write the full form. "Give an example" needs one real name, not a definition.'); }
@@ -339,6 +347,12 @@ function richText(s, fn = esc) {
 function blankify(s) { return esc(s).replace(/_{3,}/g, '<b>_____</b>'); }
 function qBodyHTML(q, resp, o = {}) {
   const lock = o.lock, show = o.show;
+  if (q.k === 'gap') {
+    const rs = Array.isArray(resp) ? resp : [], hits = show ? gapHits(q, rs) : []; let i = 0;
+    const body = esc(q.q).replace(/_{3,}/g, () => { const k = i++; const c = show ? (hits[k] ? ' right' : ' wrong') : '';
+      return `<span class="gapw"><input type="text" class="gapin${c}" data-g="${k}" autocomplete="off" size="9" aria-label="Blank ${k + 1}" value="${esc(rs[k] || '')}" ${lock ? 'disabled' : ''}>${show && !hits[k] ? `<span class="gapok">${esc(String(q.a[k]).split('/')[0])}</span>` : ''}</span>`; }).replace(/\n/g, '<br>');
+    return `<div class="qtext gaptext">${body}</div>`;
+  }
   let h = `<div class="qtext">${q.k === 'fib' ? blankify(q.q) : richText(q.q)}</div>`;
   if (q.k === 'mcq' || q.k === 'tf') {
     const opts = q.k === 'tf' ? ['True', 'False'] : q.o; const corr = q.k === 'tf' ? (q.a ? 0 : 1) : q.a; const chosen = q.k === 'tf' ? (resp == null ? -1 : resp ? 0 : 1) : resp;
@@ -366,6 +380,7 @@ function bindInputs(el, setResp, q) {
   el.querySelectorAll('.word').forEach(b => b.addEventListener('click', () => { el.querySelectorAll('.word').forEach(x => x.classList.toggle('sel', x === b)); setResp(b.dataset.w); }));
   let mr = null;
   el.querySelectorAll('.mrow select').forEach(s => s.addEventListener('change', () => { mr = mr || {}; el.querySelectorAll('.mrow select').forEach(x => { if (x.value !== '') mr[x.dataset.i] = +x.value; else delete mr[x.dataset.i]; }); setResp({...mr}); }));
+  const gi = [...el.querySelectorAll('.gapin')]; gi.forEach(x => x.addEventListener('input', () => setResp(gi.map(y => y.value))));
   const v = $('#vin', el); if (v) v.addEventListener('input', () => setResp(v.value));
   const w = $('#win', el); if (w) w.addEventListener('input', () => setResp(w.value));
 }
@@ -373,6 +388,7 @@ function answerText(q) {
   if (q.k === 'mcq') return '(' + 'abcd'[q.a] + ') ' + q.o[q.a];
   if (q.k === 'tf') return q.a ? 'True' : 'False';
   if (q.k === 'match') return q.pairs.map((p, i) => 'abcdefghij'[i] + '. ' + p[0] + ' → ' + p[1]).join('\n');
+  if (q.k === 'gap') return q.a.map((a, i) => (i + 1) + '. ' + String(a).replace(/\//g, ' or ')).join('   ');
   return q.a;
 }
 function explHTML(q) {
@@ -506,7 +522,7 @@ function viewChapter(sid, n) {
   const c = D.s[sid].ch[n]; if (!c) { location.hash = 's-' + sid; return; }
   const p = poolFor(sid, n); const cnt = k => p.filter(q => q.k === k).length;
   render(`<p class="crumb"><a href="#s-${sid}">← ${esc(subj(sid).name)}</a></p><h1>${n}. ${esc(c.name)}</h1>
-  <p class="mute">${p.length} questions: ${cnt('mcq')} MCQ · ${cnt('fib')} fill in the blanks · ${cnt('match')} match · ${cnt('vsa') + cnt('tf')} one-mark · ${cnt('w')} written</p>
+  <p class="mute">${p.length} questions: ${cnt('mcq')} MCQ · ${cnt('fib') + cnt('gap')} fill in the blanks · ${cnt('match')} match · ${cnt('vsa') + cnt('tf')} one-mark · ${cnt('w')} written</p>
   <div class="hero"><div class="panel"><h3>Key ideas and how these questions are asked</h3><ul class="notes">${c.notes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
   <div class="card"><h3>Practise this chapter</h3>
     <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">
@@ -627,7 +643,7 @@ function confirmStart(sid, id) {
 }
 function stopTimer() { clearInterval(timerId); timerId = null; }
 function hms(s) { s = Math.max(0, Math.floor(s)); return [s / 3600, s % 3600 / 60, s % 60].map(x => String(Math.floor(x)).padStart(2, '0')).join(':'); }
-function answered(id) { const r = EX.resp[id]; return r != null && r !== '' && !(typeof r === 'object' && !Object.keys(r).length); }
+function answered(id) { const r = EX.resp[id]; if (Array.isArray(r)) return r.some(x => x && String(x).trim()); return r != null && r !== '' && !(typeof r === 'object' && !Object.keys(r).length); }
 function palState(id) { const a = answered(id), m = EX.mark[id]; if (m) return a ? 'am' : 'mr'; if (a) return 'an'; return EX.seen[id] ? 'na' : 'nv'; }
 function viewExam() {
   const mock = D.s[EX.sid].mocks.find(x => x.id === EX.id);
@@ -650,7 +666,7 @@ function viewExam() {
       <div class="pgrid">${items.map(o => `<button class="pq ${palState(o.s.qid)}${o.i === EX.cur ? ' cur' : ''}" data-i="${o.i}" aria-label="Question ${o.i + 1}">${o.i + 1}</button>`).join('')}</div>
       <button class="btn sun" id="sub" style="width:100%">Submit paper</button></aside></div>`);
   let pending = EX.resp[q.id] ?? null;
-  bindInputs($('#qc'), v => { pending = v; if (q.k === 'w' || q.k === 'vsa') { EX.resp[q.id] = v; ST.inprog = EX; save(); } }, q);
+  bindInputs($('#qc'), v => { pending = v; if (q.k === 'w' || q.k === 'vsa' || q.k === 'gap') { EX.resp[q.id] = v; ST.inprog = EX; save(); } }, q);
   const commit = () => { if (pending == null || pending === '' || (typeof pending === 'object' && !Object.keys(pending).length)) delete EX.resp[q.id]; else EX.resp[q.id] = pending; };
   const go = i => { EX.cur = Math.max(0, Math.min(EX.slots.length - 1, i)); ST.inprog = EX; save(); viewExam(); };
   $('#sn').onclick = () => { commit(); delete EX.mark[q.id]; go(EX.cur + 1); };
