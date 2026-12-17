@@ -62,5 +62,13 @@
   "group": "Elective (MSBA)",
   "ready": true,
   "desc": "17 chapters: number theory, sets, indices, logarithms, progressions, equations, inequalities, interest, annuities, commercial arithmetic, trigonometry and coordinate geometry."
+ },
+ {
+  "id": "his",
+  "name": "History",
+  "short": "History",
+  "group": "Core (HEBA)",
+  "ready": true,
+  "desc": "12 chapters of world history, from early humans and ancient civilizations to revolutions, world wars, the Cold War and NAM, plus map work and chronology."
  }
 ]
